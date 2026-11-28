@@ -1,0 +1,150 @@
+# MakeMyHome — Project Status & Change Log
+
+**Read this first in every new session.** Update it at the end of every screen/phase
+(status table, "Uncommitted work", and a new change-log entry).
+
+Last updated: **28 Nov 2026**
+
+---
+
+## 1. Where we are
+
+| Phase | Status |
+| --- | --- |
+| Environment setup (Next.js 16, stack, env template) | ✅ Done, pushed |
+| Database layer (12 Mongoose models, constants, API helpers) | ✅ Code done, pushed — **not yet run against a live DB** (see §6) |
+| **UI phase** — build every Stitch screen with sample data | 🔄 **In progress** (current phase) |
+| Backend phase — Auth.js, API routes, RTK Query, R2, Resend | ⏳ Not started (after all UI) |
+
+The user chose **UI first**: design every screen in Google Stitch, build the UI with sample
+data, then wire the backend.
+
+## 2. Screen progress
+
+Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed in Stitch, not built · ✏️ not designed yet (prompt in `docs/stitch-prompts.md`)
+
+| # | Screen | Route | Status |
+| --- | --- | --- | --- |
+| — | Sign In | `/sign-in` | ✅ |
+| 1 | Create Account | `/sign-up` | ✅ |
+| 2 | Forgot Password | `/forgot-password` | ✅ |
+| 3 | Reset Password | — | ✏️ |
+| 4 | Create Your Home Project | `/create-project` | ✅ |
+| 5 | Accept Invitation | `/invite/[token]` | ✅ (try `/invite/expired`, `/invite/revoked`, `/invite/accepted`) |
+| 6 | Dashboard + app shell (sidebar, top bar, phone bottom bar) | `/dashboard` | ✅ |
+| 7 | Expenses list | `/expenses` | ✅ |
+| 8 | Add Expense | `/expenses/new` (panel over list / full page) | ✅ |
+| 9 | Expense Details | `/expenses/[id]` | ⬜ **next** |
+| 10 | Materials overview | `/materials` | ⬜ |
+| 11 | Material Purchase History | `/materials/[name]` (tbd) | ⬜ |
+| 12 | Add Material Purchase | — | ✏️ |
+| 13 | Construction Progress | `/progress` | ⬜ |
+| 14 | Stage Details (rooms & tasks) | `/progress/[stageId]` (tbd) | ⬜ |
+| 15 | Daily Updates list | `/daily-updates` | ⬜ |
+| 16 | Add Daily Update | — | ✏️ |
+| 17 | Timeline | `/timeline` | ✏️ |
+| 18–19 | People & Professionals, Add/View Professional | `/professionals` | ✏️ |
+| 20–21 | Design Gallery, Design Details | `/designs` | ✏️ |
+| 22 | Photos & Documents | `/documents` | ✏️ |
+| 23–24 | Project Settings | `/settings` | ✏️ |
+| 25 | Recently Deleted | — | ✏️ |
+
+Placeholder pages exist for every module route not yet built.
+
+## 3. Uncommitted work (as of 28 Nov 2026)
+
+None. Add Expense was committed and pushed on 28 Nov 2026. **Next:** Expense Details
+(`/expenses/[id]`, Stitch id `cf33ff76b662451186d07b14166f3903`) — ask the user for the Stitch key.
+
+## 4. How we work (agreed workflow)
+
+For **each screen**, in order:
+1. Read the Stitch design (screenshot + HTML) — see §5.
+2. Build it with the Stitch design system, **mobile first**; map content to the PRD / User Guide
+   wording; remove anything not in the V1 docs (and tell the user what was removed and why).
+3. Data shaped exactly like the documented API response; sample data in
+   `src/features/<feature>/data/sample-*.ts` (the only file to replace in the backend phase).
+4. Tests (Jest + RTL) for rules and behaviour.
+5. `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+6. Verify in the browser on the **production server** (launch config `prod`, port 3005) at phone,
+   tablet, laptop and large sizes; screens that should fit one viewport are measured.
+7. User reviews → commit (one commit per screen) → push → next screen.
+
+Rules from the user:
+- Strict V1 scope; follow the docs in `docs/` (see `CLAUDE.md`). One step at a time.
+- **No scrollbars**: auth/onboarding screens fit one screen with no scroll; long app screens scroll
+  with the scrollbar hidden (design system), and nothing scrolls sideways.
+- Keep the Stitch theme/fonts exactly; don't invent new styles.
+
+## 5. Google Stitch
+
+- Project **"Themed Sign In Page"** = `projects/6791015967129419294` holds the design system and all
+  MakeMyHome screens. (Copy in screens still says "Lumé Interiors" — placeholder branding, replace.)
+- MCP endpoint `https://stitch.googleapis.com/mcp`, header `X-Goog-Api-Key`. The key is **not**
+  stored anywhere — ask the user for it each session (the `claude` CLI isn't installed, so the
+  server isn't registered; calls were made directly with `curl` JSON-RPC: `list_screens`,
+  then each screen's `htmlCode.downloadUrl` / `screenshot.downloadUrl` with the key header;
+  responses are JSON `{ dataString }`).
+- Downloaded designs lived in a session scratchpad and are gone; re-download per screen.
+
+| Screen | Stitch screen id |
+| --- | --- |
+| Client Sign In | `01662773de8a413188f83d144d5b8071` |
+| Create Account | `3e744320e8f84eea812971b2bf7bbbfc` |
+| Forgot Password | `1f57fe31e8f34c22bbc448ac5baaedad` |
+| Create Your Home Project | `aceb26c3b68d4fc5af78a1195c568449` |
+| Accept Invitation | `35c5ed47277b465495f3212b5033e8e5` |
+| Dashboard | `fb2150ee3ed74444bf0df4e0b81ad34c` |
+| Expenses | `48a19d6c24eb4ee3b07fdfe4d6e9064d` |
+| Add Expense | `ab76239878504dde94f87ecd166c7f86` |
+| **Expense Details (next)** | `cf33ff76b662451186d07b14166f3903` |
+| Materials | `bae23a6d02474b54a8ab8e2df325b293` |
+| Cement Purchase History | `34083d96ba6d4e459e88605f1015c09b` |
+| Construction Progress | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
+| Plastering & Flooring — Stage Details | `6502fe9d85f943c79929a960bca88f58` |
+| Daily Updates | `38e280eaf27e4196b448f83198a9a775` |
+
+Stitch photos often contain baked-in fake UI/text (crop them) and some URLs return 403 (reuse
+existing assets).
+
+## 6. Known issues & gotchas
+
+- **OneDrive folder → stale dev server.** Turbopack file watching/caching is unreliable here; the
+  dev server (and once, a build) served old files. Dev FS cache is disabled in `next.config.ts`.
+  Verify on the production server (`npm run build`, then launch config `prod`, port 3005). The user
+  often runs their own `next dev` on port 3000 — don't kill it; ask them to restart it when stale.
+- **Next 16 Cache Components**: no `Math.random()`/`new Date()` while prerendering (Redux store is
+  wrapped in `<Suspense>`; "today" comes from `useToday()` in the browser). Read `params` inside
+  `<Suspense>` (see `invite/[token]`).
+- **Closed panels stay mounted** (React Activity) — reset forms explicitly on save/cancel.
+- **Route types**: after adding routes/slots, run `npx next typegen` if `tsc` complains about
+  `.next/dev/types`.
+- **Shell escaping**: regexes with `\s`/`\d` get mangled in `node -e` via Bash — use the Edit tool.
+- **MongoDB not connected**: Atlas rejected this PC even with `0.0.0.0/0`; unresolved. `.env.local`
+  has `MONGODB_URI` (ends with `/makemyhome`) and `AUTH_SECRET`; Google/Resend/R2 keys still empty.
+  Parked until the backend phase.
+- **Expected console 404s** on `/expenses`: Next prefetches `/expenses/[id]`, which isn't built yet.
+
+## 7. Change log
+
+### 2026-11-28
+- **Add Expense** (committed + pushed): panel over the Expenses list via intercepting route
+  (`@modal/(.)new`), full page when opened directly; PRD §6 A fields; last-used category / payment
+  method / payer remembered in localStorage (PRD §13); receipt picker with type/size checks;
+  form resets on save/cancel/×. Dashboard "+ Expense" opens it.
+- `74ccf1d` **Expenses list**: total spent, search, type/category/payer/date filters (mirror
+  `GET /api/expenses` query), day groups with totals, Load more, phone FAB. Shared sample project,
+  `useToday` hook.
+- `0d559d8` **Dashboard + app shell**: sidebar, top bar, phone bottom bar + More sheet; dashboard
+  cards per PRD §5; `lib/progress.ts` (DB Design §5 calculations); global hidden scrollbars.
+- `61c7706` **Accept Invitation**: 4 states (pending/expired/revoked/accepted); params read inside
+  `<Suspense>`; `formatDisplayDate`.
+- `c1b71af` **Create Your Home Project** (`/create-project`); new `features/project`.
+
+### 2026-11-21 → 2026-11-27
+- `8e46980` **Forgot Password** (form + "Reset link sent" state); AuthLayout 6-6 split option.
+- `2c4e787` `docs/stitch-prompts.md` — prompts for all 25 screens.
+- `c8327d6` **Sign In + Create Account**; Stitch design system tokens in `globals.css`;
+  `tall/taller/short` height variants; Turbopack dev cache disabled.
+- `4f96773` **Database layer**: 12 models, soft delete, constants, API response/error helpers.
+- `c6f4f68` **Environment setup**.

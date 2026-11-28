@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, Plus } from "lucide-react";
-import { EXPENSE_CATEGORIES } from "@/lib/constants";
 import { formatINR } from "@/lib/money";
 import { ExpensesView } from "@/features/expenses/components/expenses-view";
 import { sampleExpenses } from "@/features/expenses/data/sample-expenses";
 import { sampleDashboard } from "@/features/dashboard/data/sample-dashboard";
-import { sampleProject } from "@/features/project/data/sample-project";
+import { getExpenseOptions } from "@/features/expenses/data/expense-options";
 
 export const metadata: Metadata = {
   title: "Expenses",
@@ -18,7 +17,7 @@ export const metadata: Metadata = {
  */
 export default function ExpensesPage() {
   const { totalInvestedPaise, expenseCount } = sampleDashboard.finance;
-  const categories = [...EXPENSE_CATEGORIES, ...sampleProject.customExpenseCategories];
+  const { categories, familyMembers } = getExpenseOptions();
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-5 md:px-10 lg:px-8 lg:py-8">
@@ -61,7 +60,7 @@ export default function ExpensesPage() {
       <ExpensesView
         expenses={sampleExpenses}
         categories={categories}
-        familyMembers={sampleProject.familyMembers}
+        familyMembers={familyMembers}
       />
 
       <Link

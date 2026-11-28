@@ -31,10 +31,10 @@ export function DashboardHeader({ projectName, address, currentStage, totalStage
         {address && <p className="text-body-md text-on-surface-variant">{address}</p>}
       </div>
 
-      {/* Add forms open from these in later screens; for now they go to each section. */}
+      {/* Material and Daily Update open their add forms once those screens are built. */}
       <div className="flex flex-wrap items-center gap-2.5">
         <Link
-          href="/expenses"
+          href="/expenses/new"
           className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-body-sm font-medium text-on-primary shadow-sm transition-all duration-200 hover:-translate-y-px hover:bg-primary-container"
         >
           <CirclePlus className="size-[18px]" aria-hidden="true" />

@@ -4,6 +4,10 @@
 
 A responsive web app that is a home-construction diary and money tracker for one home project per account.
 
+**Start every session by reading `docs/PROJECT_STATUS.md`** — current phase, which screens are
+built, uncommitted work, the agreed per-screen workflow, Stitch screen IDs, known issues and the
+change log. Update it at the end of each screen.
+
 ## Source of truth (in `docs/`, read in this order)
 
 1. `01_PRD_V1.1.docx` — what to build (features, acceptance criteria)
