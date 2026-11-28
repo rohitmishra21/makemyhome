@@ -35,9 +35,9 @@ Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed i
 | 7 | Expenses list | `/expenses` | ✅ |
 | 8 | Add Expense | `/expenses/new` (panel over list / full page) | ✅ |
 | 9 | Expense Details (+ Edit `/expenses/[id]/edit`, Repeat `/expenses/new?repeat=<id>`) | `/expenses/[id]` (panel over list / full page) | ✅ |
-| 10 | Materials overview | `/materials` | ⬜ **next** |
-| 11 | Material Purchase History | `/materials/[name]` (tbd) | ⬜ |
-| 12 | Add Material Purchase | — | ✏️ |
+| 10 | Materials overview | `/materials` | ✅ (committed, not yet pushed) |
+| 11 | Material Purchase History | `/materials/history?name=<material>` (placeholder) | ⬜ **next** |
+| 12 | Add Material Purchase | `/materials/new` (placeholder) | ✏️ |
 | 13 | Construction Progress | `/progress` | ⬜ |
 | 14 | Stage Details (rooms & tasks) | `/progress/[stageId]` (tbd) | ⬜ |
 | 15 | Daily Updates list | `/daily-updates` | ⬜ |
@@ -53,9 +53,18 @@ Placeholder pages exist for every module route not yet built.
 
 ## 3. Uncommitted work (as of 28 Nov 2026)
 
-None. Expense Details was committed and pushed on 28 Nov 2026 after a full mobile-first check of
-every built screen. **Next:** Materials overview (Stitch id `bae23a6d02474b54a8ab8e2df325b293`) —
-ask the user for the Stitch key.
+**Materials overview** is built and checked (typecheck, lint, 112 tests, production build, responsive
+sweep of all 17 routes × 5 sizes clean, phone + desktop look) and **committed locally — not
+pushed yet**. Files:
+
+- `src/app/(dashboard)/materials/page.tsx` (replaced placeholder); new placeholders
+  `materials/history/page.tsx` (screen 11) and `materials/new/page.tsx` (screen 12)
+- `src/features/materials/`: `types.ts`, `data/sample-materials.ts`, `lib/materials.ts`,
+  `components/material-card.tsx`, `materials-view.tsx` (+ `.test.tsx`), `materials-summary.tsx`,
+  `recent-purchases.tsx`
+
+Commit: "Build Materials overview screen from Stitch design". **Next:** push, then Material Purchase
+History (Stitch id `34083d96ba6d4e459e88605f1015c09b`).
 
 **Responsive check (run before each commit):** load every built route in iframes at 360×640,
 390×844, 768×1024, 1280×800 and 1920×1050 and check: no sideways scroll; auth/onboarding screens
@@ -105,8 +114,8 @@ Rules from the user:
 | Expenses | `48a19d6c24eb4ee3b07fdfe4d6e9064d` |
 | Add Expense | `ab76239878504dde94f87ecd166c7f86` |
 | Expense Details | `cf33ff76b662451186d07b14166f3903` |
-| **Materials (next)** | `bae23a6d02474b54a8ab8e2df325b293` |
-| Cement Purchase History | `34083d96ba6d4e459e88605f1015c09b` |
+| Materials | `bae23a6d02474b54a8ab8e2df325b293` |
+| **Cement Purchase History (next)** | `34083d96ba6d4e459e88605f1015c09b` |
 | Construction Progress | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
 | Plastering & Flooring — Stage Details | `6502fe9d85f943c79929a960bca88f58` |
 | Daily Updates | `38e280eaf27e4196b448f83198a9a775` |
@@ -143,6 +152,14 @@ existing assets).
 ## 7. Change log
 
 ### 2026-11-28
+- **Materials overview** (committed, not pushed): total spent on materials with a share bar (top 4 +
+  Others, whole percents adding to 100), materials/purchases counts, search, one card per
+  material + unit (total quantity, total spent, purchases, average rate), highest spend first;
+  "Recent purchases" (latest 5 material expenses → Expense Details); "+ Add Purchase" (phone FAB).
+  Cards open `/materials/history?name=` (mirrors the API query; avoids `/` in names like
+  "Sand / Ret" breaking a path segment). Removed from the Stitch design (not in V1 docs): Export
+  Summary, "Target procurement cap", material groups (Structural/Masonry/Aggregates), sort,
+  deliveries/challans/reconciliation, active-stage card.
 - **Mobile-first pass over all built screens**: Expenses filter dropdowns now 16 px on phones
   (were 13 px → iOS zoom) in a 2-column layout with the date range full width; Accept Invitation
   hides its intro line on phones shorter than 1040 px (was 12 px too tall at 390×844).
