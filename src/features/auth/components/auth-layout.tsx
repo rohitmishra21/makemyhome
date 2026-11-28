@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { DraftingCompass } from "lucide-react";
+
+/**
+ * Shared one-screen layout for the auth pages (Sign In, Create Account, …):
+ * header + one card with the form on the left and a photo panel on the right.
+ * Mobile first — the photo panel only shows from `lg`, and spacing/extras grow
+ * on tall viewports (`tall` / `taller` variants in globals.css) so the page
+ * fits without scrolling.
+ */
+export function AuthLayout({
+  eyebrow,
+  aside,
+  children,
+}: {
+  /** Optional row above the card; only shown on large, tall screens. */
+  eyebrow?: React.ReactNode;
+  /** Photo panel content (desktop only). */
+  aside: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-surface text-body-md text-on-surface selection:bg-secondary-container selection:text-on-secondary-container">
+      <header className="sticky top-0 z-50 shrink-0 bg-surface/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-7xl items-center px-4 sm:px-6 md:px-10 lg:px-20 tall:h-16 taller:h-20">
+          <Link href="/sign-in" className="group flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-full bg-surface-container text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-on-primary">
+              <DraftingCompass className="size-5" aria-hidden="true" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-headline text-headline-sm leading-none tracking-tight text-primary">
+                MakeMyHome
+              </span>
+              <span className="mt-0.5 text-label-caps tracking-[0.22em] text-on-surface-variant uppercase">
+                Home Construction
+              </span>
+            </div>
+          </Link>
+        </div>
+      </header>
+
+      <main className="flex w-full flex-1 items-center">
+        <div className="mx-auto w-full max-w-6xl px-4 py-2 sm:px-6 md:px-10 lg:px-20 tall:py-6 taller:py-7">
+          {eyebrow && <div className="mb-4 hidden lg:taller:block">{eyebrow}</div>}
+
+          <div className="mx-auto grid w-full max-w-md overflow-hidden rounded-[2rem] bg-surface-container-lowest shadow-[0_20px_50px_-12px_rgba(35,54,66,0.08)] lg:max-w-none lg:grid-cols-12 lg:rounded-[3rem]">
+            <div className="flex flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:p-8 lg:tall:p-10 lg:taller:p-14">
+              {children}
+            </div>
+            <div className="relative hidden flex-col justify-between overflow-hidden bg-primary p-8 text-on-primary lg:col-span-5 lg:flex taller:p-10">
+              {aside}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+// Auth pages own their full-screen layout (the sign-in page is a split screen).
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return <main className="flex flex-1 items-center justify-center p-4">{children}</main>;
+  return <div className="flex flex-1 flex-col">{children}</div>;
 }

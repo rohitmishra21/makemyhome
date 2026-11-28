@@ -4,12 +4,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Height breakpoints: compact by default so screens fit without scrolling;
+   add breathing room / extra detail only when the viewport is tall enough. */
+@custom-variant tall (@media (min-height: 840px));
+@custom-variant taller (@media (min-height: 1040px));
+/* The opposite of `tall`: short viewports where every pixel counts (e.g. iPhone Safari ~664px). */
+@custom-variant short (@media (max-height: 839.98px));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-headline);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,30 +56,30 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #fcf9f4;
+  --foreground: #1c1c19;
+  --card: #ffffff;
+  --card-foreground: #1c1c19;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c19;
+  --primary: #233642;
+  --primary-foreground: #ffffff;
+  --secondary: #516354;
+  --secondary-foreground: #ffffff;
+  --muted: #f0ede9;
+  --muted-foreground: #43474b;
+  --accent: #ebe8e3;
+  --accent-foreground: #1c1c19;
+  --destructive: #ba1a1a;
+  --border: #e5e2dd;
+  --input: #c3c7cb;
+  --ring: #4e616d;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 1rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -127,4 +134,96 @@
   html {
     @apply font-sans;
   }
+}
+
+/* ------------------------------------------------------------------
+   Design system from Stitch project "Themed Sign In Page".
+   Names match the Stitch export, so its HTML classes translate 1:1
+   (bg-surface-container-low, text-on-surface-variant, font-headline ...).
+   ------------------------------------------------------------------ */
+@theme {
+  --font-headline: var(--font-playfair), "Playfair Display", serif;
+
+  --color-surface: #fcf9f4;
+  --color-surface-bright: #fcf9f4;
+  --color-surface-dim: #dcdad5;
+  --color-surface-tint: #4e616d;
+  --color-surface-variant: #e5e2dd;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f6f3ee;
+  --color-surface-container: #f0ede9;
+  --color-surface-container-high: #ebe8e3;
+  --color-surface-container-highest: #e5e2dd;
+  --color-on-surface: #1c1c19;
+  --color-on-surface-variant: #43474b;
+  --color-on-background: #1c1c19;
+  --color-inverse-surface: #31302d;
+  --color-inverse-on-surface: #f3f0eb;
+  --color-inverse-primary: #b5c9d8;
+  --color-outline: #73787b;
+  --color-outline-variant: #c3c7cb;
+
+  --color-on-primary: #ffffff;
+  --color-primary-container: #3a4d59;
+  --color-on-primary-container: #a9bdcc;
+  --color-primary-fixed: #d1e5f4;
+  --color-primary-fixed-dim: #b5c9d8;
+  --color-on-primary-fixed: #091e28;
+  --color-on-primary-fixed-variant: #364955;
+
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #d3e8d5;
+  --color-on-secondary-container: #57695a;
+  --color-secondary-fixed: #d3e8d5;
+  --color-secondary-fixed-dim: #b8ccba;
+  --color-on-secondary-fixed: #0e1f14;
+  --color-on-secondary-fixed-variant: #394b3d;
+
+  --color-tertiary: #403223;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #584838;
+  --color-on-tertiary-container: #cdb7a3;
+  --color-tertiary-fixed: #f6dec9;
+  --color-tertiary-fixed-dim: #d9c3ae;
+  --color-on-tertiary-fixed: #25190c;
+  --color-on-tertiary-fixed-variant: #544434;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Type scale: text-<name> sets size, line-height, tracking and weight */
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 64px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 400;
+  --text-headline-lg: 40px;
+  --text-headline-lg--line-height: 48px;
+  --text-headline-lg--letter-spacing: -0.01em;
+  --text-headline-lg--font-weight: 400;
+  --text-headline-md: 28px;
+  --text-headline-md--line-height: 36px;
+  --text-headline-md--font-weight: 400;
+  --text-headline-sm: 22px;
+  --text-headline-sm--line-height: 30px;
+  --text-headline-sm--font-weight: 500;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0.01em;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--font-weight: 300;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--font-weight: 500;
+  --text-label-caps: 11px;
+  --text-label-caps--line-height: 16px;
+  --text-label-caps--letter-spacing: 0.18em;
+  --text-label-caps--font-weight: 600;
 }

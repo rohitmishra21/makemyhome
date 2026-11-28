@@ -6,7 +6,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex flex-1 flex-col md:flex-row">
       <nav className="border-b md:w-60 md:border-b-0 md:border-r">
-        <ul className="flex gap-1 overflow-x-auto p-3 md:flex-col">
+        <ul className="flex flex-wrap gap-1 p-3 md:flex-col md:flex-nowrap">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
               <Link
