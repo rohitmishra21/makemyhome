@@ -38,8 +38,8 @@ Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed i
 | 10 | Materials overview | `/materials` | ✅ |
 | 11 | Material Purchase History | `/materials/history?name=<material>` | ✅ |
 | 12 | Add Material Purchase | `/materials/new` (placeholder) | ✏️ |
-| 13 | Construction Progress | `/progress` | ⬜ **next** |
-| 14 | Stage Details (rooms & tasks) | `/progress/[stageId]` (tbd) | ⬜ |
+| 13 | Construction Progress (+ Add stage, Rooms dialogs) | `/progress` | ✅ |
+| 14 | Stage Details (rooms & tasks) | `/progress/[stageId]` (placeholder) | ⬜ **next** |
 | 15 | Daily Updates list | `/daily-updates` | ⬜ |
 | 16 | Add Daily Update | — | ✏️ |
 | 17 | Timeline | `/timeline` | ✏️ |
@@ -53,20 +53,20 @@ Placeholder pages exist for every module route not yet built.
 
 ## 3. Uncommitted work (as of 28 Nov 2026)
 
-**Material Purchase History** is built and checked (typecheck, lint, 121 tests, production build,
-responsive sweep of 18 routes × 5 sizes clean, purchase table measured at 360–1920 px), committed
-and pushed on 28 Nov 2026. Files:
+**Construction Progress** is built and checked (typecheck, lint, 132 tests, production build,
+responsive sweep of 19 routes × 5 sizes clean, stage rows measured at 360/768/1280 px, real-click
+test of "Mark completed"), committed and pushed on 28 Nov 2026. Files:
 
-- `src/app/(dashboard)/materials/history/page.tsx` (replaced placeholder)
-- `src/features/materials/`: `lib/material-history.ts`, `data/sample-material-history.ts`,
-  `components/history-summary.tsx`, `purchase-list.tsx`, `material-history.test.tsx`
-- changed: `types.ts` (`MaterialPurchase`, `MaterialHistory`), `lib/materials.ts`
-  (`wholePercents`, `SHARE_COLORS`, `perUnitLabel` moved here), `material-card.tsx`,
-  `materials-summary.tsx`, `materials-view.test.tsx`; this file
+- `src/app/(dashboard)/progress/page.tsx` (replaced placeholder); new placeholder
+  `progress/[stageId]/page.tsx` (screen 14)
+- `src/features/progress/`: `types.ts`, `lib/build-progress.ts`, `data/sample-progress.ts`,
+  `schemas/progress.schema.ts`, `components/progress-view.tsx` (+ `.test.tsx`), `stage-row.tsx`,
+  `add-stage-dialog.tsx`, `rooms-dialog.tsx`
+- `src/components/shared/modal.tsx` (shared dialog: bottom sheet on phones, centred on larger)
 
-**Next:**
-Construction Progress (Stitch id `3c8c1b13973a47cb94bb0adb3e2d8d51`). Add Material Purchase
-(screen 12) still needs a Stitch design — prompt in `docs/stitch-prompts.md`.
+**Next:** Stage Details
+(Stitch id `6502fe9d85f943c79929a960bca88f58`). Add Material Purchase (screen 12) still needs a
+Stitch design — prompt in `docs/stitch-prompts.md`.
 
 **Responsive check (run before each commit):** load every built route in iframes at 360×640,
 390×844, 768×1024, 1280×800 and 1920×1050 and check: no sideways scroll; auth/onboarding screens
@@ -118,8 +118,8 @@ Rules from the user:
 | Expense Details | `cf33ff76b662451186d07b14166f3903` |
 | Materials | `bae23a6d02474b54a8ab8e2df325b293` |
 | Cement Purchase History | `34083d96ba6d4e459e88605f1015c09b` |
-| **Construction Progress (next)** | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
-| Plastering & Flooring — Stage Details | `6502fe9d85f943c79929a960bca88f58` |
+| Construction Progress | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
+| **Plastering & Flooring — Stage Details (next)** | `6502fe9d85f943c79929a960bca88f58` |
 | Daily Updates | `38e280eaf27e4196b448f83198a9a775` |
 
 Stitch photos often contain baked-in fake UI/text (crop them) and some URLs return 403 (reuse
@@ -154,6 +154,17 @@ existing assets).
 ## 7. Change log
 
 ### 2026-11-28
+- **Construction Progress** (committed + pushed): overall % (weighted, same as the Dashboard: 49%) with
+  a ring of stages done, current stage + start date, rooms card; 12 stages in order with status,
+  task summary ("2 of 5 tasks completed · 1 optional"), progress bar — or a "Mark completed" switch
+  for stages without tasks (overall % updates at once; today's date saved). The current stage lists
+  its rooms with their %. "+ Add stage" (name, weight 0–100, unique) and "Rooms" (add, rename,
+  remove; Whole House and rooms with tasks are locked) dialogs. Rows open `/progress/[stageId]`
+  (placeholder). `buildProgress` mirrors the server rules (stage status from tasks, optional tasks
+  ignored). Shared `Modal` (focus via `data-autofocus`, so list dialogs don't open the phone
+  keyboard). Removed from the Stitch design (not in V1 docs): "On schedule", next milestone, site
+  log, phase audit, "sanctioned" chips, view-by-room chips, stage descriptions, quality-audit
+  card and PDF export.
 - **Material Purchase History** (committed + pushed): `/materials/history?name=` with Back to
   Materials; total quantity (each unit separately), total spent + average rate (one unit only),
   purchases; brand-wise summary with share bar ("Not specified" for no brand); purchases newest
