@@ -10,6 +10,18 @@ const indiaDateFormat = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+const displayDateFormat = new Intl.DateTimeFormat("en-IN", {
+  timeZone: INDIA_TIME_ZONE,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+/** "2026-11-24T10:30:00Z" → "24 Nov 2026" (India time). */
+export function formatDisplayDate(value: string | Date): string {
+  return displayDateFormat.format(typeof value === "string" ? new Date(value) : value);
+}
+
 /** Today's date in India as YYYY-MM-DD. */
 export function todayInIndia(now: Date = new Date()): string {
   return indiaDateFormat.format(now);
