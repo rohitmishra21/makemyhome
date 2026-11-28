@@ -1,25 +1,28 @@
-import Link from "next/link";
-import { NAV_ITEMS } from "@/components/shared/nav-items";
+import { AppSidebar } from "@/components/shared/app-shell/app-sidebar";
+import { AppTopBar } from "@/components/shared/app-shell/app-top-bar";
+import { AppBottomNav } from "@/components/shared/app-shell/app-bottom-nav";
+import { sampleDashboard, sampleShell } from "@/features/dashboard/data/sample-dashboard";
 
-// Minimal shell so every module route is reachable. Real layout comes in the design phase.
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+/**
+ * App shell for every signed-in screen (Stitch "Dashboard | MakeMyHome"):
+ * desktop sidebar (lg+), sticky top bar, phone bottom bar. Only the content scrolls.
+ * User/project come from sample data until Auth.js and GET /api/project are wired.
+ */
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, project } = sampleShell;
+
   return (
-    <div className="flex flex-1 flex-col md:flex-row">
-      <nav className="border-b md:w-60 md:border-b-0 md:border-r">
-        <ul className="flex flex-wrap gap-1 p-3 md:flex-col md:flex-nowrap">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className="hover:bg-muted block whitespace-nowrap rounded-md px-3 py-2 text-sm"
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <main className="flex-1 p-4 md:p-8">{children}</main>
+    <div className="flex min-h-dvh flex-1 flex-col bg-surface text-body-md text-on-surface">
+      <AppSidebar user={user} project={project} />
+      <div className="flex min-h-dvh flex-1 flex-col lg:pl-72">
+        <AppTopBar
+          user={user}
+          project={project}
+          currentStage={sampleDashboard.progress.currentStage?.name}
+        />
+        <main className="flex-1 pb-24 lg:pb-12">{children}</main>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

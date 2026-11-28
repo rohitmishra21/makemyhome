@@ -15,15 +15,7 @@ import { INVITATION_TTL_DAYS } from "@/lib/constants";
 import { formatDisplayDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { InvitationPreview } from "@/features/members/types";
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
-}
+import { initials } from "@/components/shared/app-shell/user-avatar";
 
 /** Copy for invitations that can no longer be accepted (User Guide: Invite someone). */
 type ClosedCopy = {

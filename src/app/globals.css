@@ -136,6 +136,23 @@
   }
 }
 
+/* Hide the scrollbar of an inner scroll area (e.g. the sidebar list). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+/*
+ * The Stitch design system hides scrollbars; scrolling itself still works (touch, trackpad,
+ * wheel, keyboard). Plain top-level rules: inside @layer base / @utility the build dropped them.
+ */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* ------------------------------------------------------------------
    Design system from Stitch project "Themed Sign In Page".
    Names match the Stitch export, so its HTML classes translate 1:1
