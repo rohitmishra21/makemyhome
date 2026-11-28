@@ -23,3 +23,15 @@ export function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** Completion / site photos: images only (no PDF). */
+export const ACCEPT_PHOTOS = ACCEPT_UPLOADS.split(",")
+  .filter((t) => t !== "application/pdf")
+  .join(",");
+
+/** Like checkUploadFile, but a PDF is not a photo. */
+export function checkPhotoFile(file: { type: string; size: number; name: string }): string | null {
+  if (file.type === "application/pdf") return "Use a photo (JPG, PNG, WEBP, HEIC).";
+  const error = checkUploadFile(file);
+  return error === "Use a photo (JPG, PNG, WEBP, HEIC) or a PDF." ? "Use a photo (JPG, PNG, WEBP, HEIC)." : error;
+}

@@ -16,7 +16,7 @@ describe("ProgressView", () => {
   it("shows overall progress, current stage and all 12 stages in order", () => {
     renderView();
 
-    expect(overall().getByText("49%")).toBeInTheDocument();
+    expect(overall().getByText("57%")).toBeInTheDocument();
     expect(overall().getByText("6 / 12")).toBeInTheDocument();
     expect(overall().getByText("Roof Slab")).toBeInTheDocument();
 
@@ -47,11 +47,11 @@ describe("ProgressView", () => {
 
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(overall().getByText("59%")).toBeInTheDocument();
+    expect(overall().getByText("67%")).toBeInTheDocument();
     expect(overall().getByText("7 / 12")).toBeInTheDocument();
 
     await userEvent.click(toggle);
-    expect(overall().getByText("49%")).toBeInTheDocument();
+    expect(overall().getByText("57%")).toBeInTheDocument();
     // Stages with tasks have no switch — their status comes from the tasks.
     expect(screen.queryByRole("switch", { name: /Roof Slab/ })).not.toBeInTheDocument();
   });
@@ -123,6 +123,7 @@ describe("progress rules", () => {
     status,
     isRequired,
     completionDate: null,
+    remarks: null,
     fileCount: 0,
     roomId,
   });

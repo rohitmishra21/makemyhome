@@ -49,6 +49,7 @@ export function buildProgress(stages: StageInput[], rooms: Room[]): ProgressData
               status: t.status,
               isRequired: t.isRequired,
               completionDate: t.completionDate,
+              remarks: t.remarks,
               fileCount: t.fileCount,
             }));
           const avg = averageTaskScore(tasks);

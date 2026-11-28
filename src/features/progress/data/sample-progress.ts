@@ -22,9 +22,11 @@ function task(
   status: ProgressStatus,
   completionDate: string | null = null,
   isRequired = true,
+  remarks: string | null = null,
+  fileCount = status === "completed" ? 1 : 0,
 ): ProgressTask & { roomId: string } {
   taskId += 1;
-  return { id: `task-${taskId}`, roomId, name, status, isRequired, completionDate, fileCount: status === "completed" ? 1 : 0 };
+  return { id: `task-${taskId}`, roomId, name, status, isRequired, completionDate, remarks, fileCount };
 }
 
 const W = "room-0";
@@ -51,6 +53,17 @@ const TASKS: Record<number, StageInput["tasks"]> = {
     task(W, "Concrete casting", "not_started"),
     task(W, "Waterproofing coat", "not_started", null, false),
   ],
+  // Stitch "Plastering & Flooring — Stage Details": Bedroom 1 75%, Kitchen 50%, Hall 0%.
+  9: [
+    task("room-1", "Wall plaster", "completed", "2026-11-17", true, "Done with 1:4 mix. Curing for 7 days.", 2),
+    task("room-1", "Ceiling plaster", "in_progress", null, true, "Groove line done; base coat today."),
+    task("room-3", "Wall plaster", "completed", "2026-11-19", true, null, 1),
+    task("room-3", "Ceiling plaster", "not_started"),
+    task("room-4", "Wall plaster", "not_started"),
+    task("room-4", "Ceiling plaster", "not_started"),
+    task("room-4", "Italian marble laying", "not_started", null, false, "Waiting for the final slab choice."),
+    task(W, "External plaster", "completed", "2026-11-15", true, null, 1),
+  ],
 };
 
 const DATES: Record<number, { start: string | null; done: string | null }> = {
@@ -61,6 +74,7 @@ const DATES: Record<number, { start: string | null; done: string | null }> = {
   5: { start: "2026-07-15", done: "2026-08-06" },
   6: { start: "2026-08-20", done: "2026-11-05" },
   7: { start: "2026-11-02", done: null },
+  9: { start: "2026-11-10", done: null },
 };
 
 export const sampleStages: StageInput[] = DEFAULT_STAGES.map((s, i) => {
@@ -78,3 +92,4 @@ export const sampleStages: StageInput[] = DEFAULT_STAGES.map((s, i) => {
     tasks,
   };
 });
+

@@ -1,5 +1,5 @@
-import { DEFAULT_STAGES, type ProgressStatus } from "@/lib/constants";
-import { overallProgress } from "@/lib/progress";
+import { buildProgress } from "@/features/progress/lib/build-progress";
+import { sampleRooms, sampleStages } from "@/features/progress/data/sample-progress";
 import type { DashboardData } from "@/features/dashboard/types";
 import { sampleProject } from "@/features/project/data/sample-project";
 import housePhoto from "@/features/auth/assets/create-project-site.jpg";
@@ -11,17 +11,9 @@ import sitePhoto from "@/features/auth/assets/sign-up-construction.jpg";
  */
 const L = 100_000_00; // ₹1 lakh in paise
 
-const stageStates: Array<{ status: ProgressStatus; percent: number }> = [
-  ...Array(6).fill({ status: "completed", percent: 100 }),
-  { status: "in_progress", percent: 60 }, // Roof Slab
-  ...Array(5).fill({ status: "not_started", percent: 0 }),
-];
-
-const stages = DEFAULT_STAGES.map((s, i) => ({
-  id: `stage-${i + 1}`,
-  name: s.name,
-  ...stageStates[i]!,
-}));
+/** Same stages and tasks as the Construction Progress sample, so both screens agree. */
+const progress = buildProgress(sampleStages, sampleRooms);
+const currentStage = progress.stages.find((s) => s.id === progress.currentStageId) ?? null;
 
 export const sampleDashboard: DashboardData = {
   finance: {
@@ -47,11 +39,9 @@ export const sampleDashboard: DashboardData = {
     ],
   },
   progress: {
-    overallPercent: overallProgress(
-      stages.map((s, i) => ({ weight: DEFAULT_STAGES[i]!.weight, percent: s.percent })),
-    ),
-    currentStage: { id: "stage-7", name: "Roof Slab" },
-    stages,
+    overallPercent: progress.overallPercent,
+    currentStage: currentStage && { id: currentStage.id, name: currentStage.name },
+    stages: progress.stages.map(({ id, name, percent, status }) => ({ id, name, percent, status })),
   },
   latestUpdate: {
     id: "du-1",

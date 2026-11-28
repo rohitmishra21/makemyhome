@@ -9,6 +9,11 @@ export type ProgressTask = {
   status: ProgressStatus;
   isRequired: boolean;
   completionDate: string | null;
+  /**
+   * Remarks for the task panel. Not in the documented GET /api/progress task shape yet —
+   * add it there (or a task endpoint) in the backend phase.
+   */
+  remarks: string | null;
   fileCount: number;
 };
 
