@@ -17,19 +17,21 @@ function Select({
   value,
   onChange,
   children,
+  className,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <label className="relative block min-w-0">
+    <label className={cn("relative block min-w-0", className)}>
       <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full appearance-none truncate rounded-full bg-surface-container-lowest py-2 pr-8 pl-4 text-body-sm text-on-surface shadow-sm focus:ring-2 focus:ring-primary/20 focus:outline-none"
+        className="h-10 w-full appearance-none truncate rounded-full bg-surface-container-lowest py-2 pr-8 pl-4 text-base text-on-surface shadow-sm sm:text-body-sm focus:ring-2 focus:ring-primary/20 focus:outline-none"
       >
         {children}
       </select>
@@ -98,7 +100,8 @@ export function ExpenseFiltersBar({
           ))}
         </div>
 
-        <div className="grid flex-1 grid-cols-3 gap-2">
+        {/* Phones: two per row with 16px text (no iOS zoom), date range full width. */}
+        <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
           <Select label="Category" value={filters.category} onChange={(v) => set("category", v)}>
             <option value="">Category</option>
             {categories.map((c) => (
@@ -117,6 +120,7 @@ export function ExpenseFiltersBar({
           </Select>
           <Select
             label="Date range"
+            className="col-span-2 sm:col-span-1"
             value={filters.range}
             onChange={(v) => set("range", v as ExpenseFilters["range"])}
           >

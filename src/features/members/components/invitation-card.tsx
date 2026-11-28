@@ -101,7 +101,8 @@ export function InvitationCard({ invitation }: { invitation: InvitationPreview }
               </>
             )}
           </h1>
-          <p className="hidden text-body-md text-on-surface-variant tall:block">
+          {/* Phones need extra height for this line (the card is one column there). */}
+          <p className="hidden text-body-md text-on-surface-variant sm:tall:block taller:block">
             {isOpen
               ? "Track expenses, construction progress and daily updates for your family's home — together."
               : closed?.summary}

@@ -5,20 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowRight,
-  Banknote,
-  Ellipsis,
   FileText,
   Image as ImageIcon,
-  Landmark,
   Plus,
-  QrCode,
-  ScrollText,
   Trash2,
   Upload,
   X,
-  type LucideIcon,
 } from "lucide-react";
-import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, TEXT_LIMITS, type PaymentMethod } from "@/lib/constants";
+import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, TEXT_LIMITS } from "@/lib/constants";
 import { ACCEPT_UPLOADS, checkUploadFile, formatFileSize } from "@/lib/file-rules";
 import { readLastUsed, writeLastUsed } from "@/lib/last-used";
 import { useToday } from "@/lib/use-today";
@@ -31,14 +25,7 @@ import {
   type QuickExpenseFormValues,
 } from "@/features/expenses/schemas/quick-expense.schema";
 import type { FamilyMember } from "@/features/project/data/sample-project";
-
-const METHOD_ICON: Record<PaymentMethod, LucideIcon> = {
-  cash: Banknote,
-  upi: QrCode,
-  bank_transfer: Landmark,
-  cheque: ScrollText,
-  other: Ellipsis,
-};
+import { PAYMENT_METHOD_ICON } from "@/features/expenses/lib/expense-icon";
 
 /** Fields whose last value is remembered on this phone (PRD §13). */
 const REMEMBERED = ["category", "paymentMethod", "paidByMemberId"] as const;
@@ -75,18 +62,30 @@ export type AddExpenseFormProps = {
   variant: "panel" | "page";
   /** id for the heading, so the surrounding dialog/section can be labelled by it. */
   titleId: string;
+  /** "edit" changes an existing expense; "add" (default) records a new one. */
+  mode?: "add" | "edit";
+  /** Values to start from: the expense being edited, or the one being repeated. */
+  prefill?: Partial<QuickExpenseFormValues>;
 };
 
-function FormHeader({ titleId, onClose }: { titleId: string; onClose: () => void }) {
+function FormHeader({
+  titleId,
+  onClose,
+  mode,
+}: {
+  titleId: string;
+  onClose: () => void;
+  mode: "add" | "edit";
+}) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-surface-container px-5 pt-5 pb-4 sm:px-8">
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-fixed/50 px-3 py-1 text-label-caps tracking-wider text-on-primary-fixed-variant uppercase">
           <span className="size-1.5 rounded-full bg-primary" />
-          New Expense
+          {mode === "edit" ? "Change Expense" : "New Expense"}
         </span>
         <h1 id={titleId} className="mt-2 font-headline text-headline-md text-primary">
-          Add Expense
+          {mode === "edit" ? "Edit Expense" : "Add Expense"}
         </h1>
       </div>
       <button
@@ -105,6 +104,7 @@ function FormHeader({ titleId, onClose }: { titleId: string; onClose: () => void
  * Quick Expense Entry — PRD §6 A. Design: Stitch "Add Expense | MakeMyHome".
  * Save, Cancel and × start the next entry fresh (only remembered choices kept); Escape or
  * the browser Back button keep a half-filled form, like a draft.
+ * Also used to edit an expense and to repeat one (User Guide: Time-savers).
  */
 export function AddExpenseForm({
   categories,
@@ -112,6 +112,8 @@ export function AddExpenseForm({
   onClose,
   variant,
   titleId,
+  mode = "add",
+  prefill,
 }: AddExpenseFormProps) {
   const id = useId();
   const today = useToday();
@@ -121,7 +123,10 @@ export function AddExpenseForm({
   const [receipt, setReceipt] = useState<File | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
 
-  const allCategories = [...categories, ...extraCategories];
+  // An edited/repeated expense may use a category that is no longer offered — keep it selectable.
+  const savedCategory =
+    prefill?.category && !categories.includes(prefill.category) ? [prefill.category] : [];
+  const allCategories = [...categories, ...savedCategory, ...extraCategories];
 
   const {
     register,
@@ -132,10 +137,13 @@ export function AddExpenseForm({
     formState: { errors, isSubmitting },
   } = useForm<QuickExpenseFormValues>({
     resolver: zodResolver(quickExpenseFormSchema),
-    defaultValues: EMPTY_QUICK_EXPENSE,
+    defaultValues: { ...EMPTY_QUICK_EXPENSE, ...prefill },
   });
 
-  /** A fresh entry: today's date + the last-used selections that are still valid. */
+  /**
+   * A fresh entry: today's date + the last-used selections that are still valid, then
+   * the prefill (edit: every field; repeat: everything except the date).
+   */
   const startingValues = useCallback((): QuickExpenseFormValues => {
     const last = readLastUsed("expense");
     const pick = (field: (typeof REMEMBERED)[number], isValid: (v: string) => boolean) => {
@@ -148,8 +156,9 @@ export function AddExpenseForm({
       category: pick("category", (v) => categories.includes(v)),
       paymentMethod: pick("paymentMethod", (v) => (PAYMENT_METHODS as readonly string[]).includes(v)),
       paidByMemberId: pick("paidByMemberId", (v) => familyMembers.some((m) => m.id === v)),
+      ...prefill,
     };
-  }, [today, categories, familyMembers]);
+  }, [today, categories, familyMembers, prefill]);
 
   // Browser-only defaults, filled into fields that are still empty.
   useEffect(() => {
@@ -188,9 +197,11 @@ export function AddExpenseForm({
   };
 
   const onSubmit = handleSubmit(async (values) => {
-    writeLastUsed("expense", Object.fromEntries(REMEMBERED.map((f) => [f, values[f]])));
+    if (mode === "add") {
+      writeLastUsed("expense", Object.fromEntries(REMEMBERED.map((f) => [f, values[f]])));
+    }
     // Backend phase: upload the receipt to R2 (POST /api/files/upload-url), then
-    // POST /api/expenses with this payload and refresh the list.
+    // POST /api/expenses (add) or PATCH /api/expenses/:id (edit) and refresh the list.
     void toCreateExpensePayload(values);
     discardAndClose();
   });
@@ -202,7 +213,7 @@ export function AddExpenseForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className={cn("flex flex-col", variant === "panel" && "min-h-0 flex-1")}>
-      <FormHeader titleId={titleId} onClose={discardAndClose} />
+      <FormHeader titleId={titleId} onClose={discardAndClose} mode={mode} />
       <div
         className={cn(
           "space-y-5 px-5 py-5 sm:px-8",
@@ -210,7 +221,11 @@ export function AddExpenseForm({
         )}
       >
         <p className="flex items-start justify-between gap-3 text-body-sm text-on-surface-variant">
-          <span>Your last choices are remembered on this phone.</span>
+          <span>
+            {mode === "edit"
+              ? "Change what you need and save."
+              : "Your last choices are remembered on this phone."}
+          </span>
           <span className="shrink-0 whitespace-nowrap">
             <span className="text-error">*</span> Required
           </span>
@@ -329,7 +344,7 @@ export function AddExpenseForm({
           </legend>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {PAYMENT_METHODS.map((m) => {
-              const Icon = METHOD_ICON[m];
+              const Icon = PAYMENT_METHOD_ICON[m];
               return (
                 <label key={m} className="relative">
                   <input type="radio" value={m} className="peer sr-only" {...register("paymentMethod")} />
@@ -477,7 +492,7 @@ export function AddExpenseForm({
           disabled={isSubmitting}
           className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-body-md font-medium text-on-primary shadow-md transition-colors hover:bg-primary-container disabled:opacity-70"
         >
-          Save Expense
+          {mode === "edit" ? "Save Changes" : "Save Expense"}
           <ArrowRight className="size-[18px]" aria-hidden="true" />
         </button>
       </div>

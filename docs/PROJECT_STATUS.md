@@ -34,8 +34,8 @@ Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed i
 | 6 | Dashboard + app shell (sidebar, top bar, phone bottom bar) | `/dashboard` | ✅ |
 | 7 | Expenses list | `/expenses` | ✅ |
 | 8 | Add Expense | `/expenses/new` (panel over list / full page) | ✅ |
-| 9 | Expense Details | `/expenses/[id]` | ⬜ **next** |
-| 10 | Materials overview | `/materials` | ⬜ |
+| 9 | Expense Details (+ Edit `/expenses/[id]/edit`, Repeat `/expenses/new?repeat=<id>`) | `/expenses/[id]` (panel over list / full page) | ✅ |
+| 10 | Materials overview | `/materials` | ⬜ **next** |
 | 11 | Material Purchase History | `/materials/[name]` (tbd) | ⬜ |
 | 12 | Add Material Purchase | — | ✏️ |
 | 13 | Construction Progress | `/progress` | ⬜ |
@@ -53,8 +53,15 @@ Placeholder pages exist for every module route not yet built.
 
 ## 3. Uncommitted work (as of 28 Nov 2026)
 
-None. Add Expense was committed and pushed on 28 Nov 2026. **Next:** Expense Details
-(`/expenses/[id]`, Stitch id `cf33ff76b662451186d07b14166f3903`) — ask the user for the Stitch key.
+None. Expense Details was committed and pushed on 28 Nov 2026 after a full mobile-first check of
+every built screen. **Next:** Materials overview (Stitch id `bae23a6d02474b54a8ab8e2df325b293`) —
+ask the user for the Stitch key.
+
+**Responsive check (run before each commit):** load every built route in iframes at 360×640,
+390×844, 768×1024, 1280×800 and 1920×1050 and check: no sideways scroll; auth/onboarding screens
+fit with no vertical scroll; no buttons under 36 px tall; on phones every input/select is ≥16 px
+(iOS zoom). Then look at each screen at the `mobile` preset (375×812). Run it as a background
+script that stores results on `window` and read them in later calls (one call times out at 45 s).
 
 ## 4. How we work (agreed workflow)
 
@@ -97,8 +104,8 @@ Rules from the user:
 | Dashboard | `fb2150ee3ed74444bf0df4e0b81ad34c` |
 | Expenses | `48a19d6c24eb4ee3b07fdfe4d6e9064d` |
 | Add Expense | `ab76239878504dde94f87ecd166c7f86` |
-| **Expense Details (next)** | `cf33ff76b662451186d07b14166f3903` |
-| Materials | `bae23a6d02474b54a8ab8e2df325b293` |
+| Expense Details | `cf33ff76b662451186d07b14166f3903` |
+| **Materials (next)** | `bae23a6d02474b54a8ab8e2df325b293` |
 | Cement Purchase History | `34083d96ba6d4e459e88605f1015c09b` |
 | Construction Progress | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
 | Plastering & Flooring — Stage Details | `6502fe9d85f943c79929a960bca88f58` |
@@ -123,12 +130,28 @@ existing assets).
 - **MongoDB not connected**: Atlas rejected this PC even with `0.0.0.0/0`; unresolved. `.env.local`
   has `MONGODB_URI` (ends with `/makemyhome`) and `AUTH_SECRET`; Google/Resend/R2 keys still empty.
   Parked until the backend phase.
-- **Expected console 404s** on `/expenses`: Next prefetches `/expenses/[id]`, which isn't built yet.
+- **Material purchases: no Edit/Repeat yet.** Expense Details shows only Delete for them; Edit and
+  Repeat belong to the Add Material Purchase form (screen 12, not designed). Add them then.
+- **Edit keeps existing receipts out of the form**: the form only adds a new receipt; existing files
+  show on Details. Revisit when files are wired to R2.
+- **Hidden panels + keys**: expense forms are keyed by their source (`repeat` id / expense id) so a
+  closed-but-mounted form never keeps copied values.
+- **Browser testing**: `history.back()` / `router.back()` after *script* clicks does nothing (Chrome
+  skips history entries made without a user gesture). Test Close/Delete with real clicks (`ref`s).
+  Browser-pane screenshots at custom desktop sizes come back cropped — measure with JS/iframes.
 
 ## 7. Change log
 
 ### 2026-11-28
-- **Add Expense** (committed + pushed): panel over the Expenses list via intercepting route
+- **Mobile-first pass over all built screens**: Expenses filter dropdowns now 16 px on phones
+  (were 13 px → iOS zoom) in a 2-column layout with the date range full width; Accept Invitation
+  hides its intro line on phones shorter than 1040 px (was 12 px too tall at 390×844).
+- **Expense Details** (committed + pushed): panel over the list / full page; data shaped like
+  `GET /api/expenses/:id` (payer, requester, files, material + transport split). Edit and Repeat
+  reuse the Add Expense form (quick expenses only); Delete asks first, then closes. Removed from the
+  Stitch design (not in V1 docs): voucher number, "Verified & Reconciled", stage, time, UPI
+  reference, vendor/location chips, "Recorded by", and "30 days" (no retention rule in the docs).
+- `c0546e0` **Add Expense** (committed + pushed): panel over the Expenses list via intercepting route
   (`@modal/(.)new`), full page when opened directly; PRD §6 A fields; last-used category / payment
   method / payer remembered in localStorage (PRD §13); receipt picker with type/size checks;
   form resets on save/cancel/×. Dashboard "+ Expense" opens it.

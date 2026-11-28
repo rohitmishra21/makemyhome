@@ -1,54 +1,37 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useCallback, useId } from "react";
 import { useRouter } from "next/navigation";
-import { AddExpenseForm } from "@/features/expenses/components/add-expense-form";
-import type { FamilyMember } from "@/features/project/data/sample-project";
+import { SidePanel } from "@/features/expenses/components/side-panel";
+import {
+  AddExpenseForm,
+  type AddExpenseFormProps,
+} from "@/features/expenses/components/add-expense-form";
 
-type Props = { categories: string[]; familyMembers: FamilyMember[] };
+type Props = Pick<AddExpenseFormProps, "categories" | "familyMembers" | "mode" | "prefill"> & {
+  /** Where the full page goes when closed (default: the Expenses list). */
+  closeHref?: string;
+};
 
 /**
- * Opened from the Expenses list: a panel over the list on desktop, a full-screen
- * sheet on phones. Closing goes back, so the browser Back button closes it too.
+ * Opened from the Expenses list or an expense's details: a panel over the list on
+ * desktop, a full-screen sheet on phones. Closing goes back, so the browser Back
+ * button closes it too.
  */
-export function AddExpensePanel(props: Props) {
+export function AddExpensePanel(props: Omit<Props, "closeHref">) {
   const router = useRouter();
   const titleId = useId();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && router.back();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [router]);
+  const close = useCallback(() => router.back(), [router]);
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Close"
-        onClick={() => router.back()}
-        className="absolute inset-0 hidden bg-inverse-surface/30 backdrop-blur-[2px] sm:block"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="relative flex h-dvh w-full flex-col bg-surface-container-lowest shadow-2xl sm:max-w-xl lg:max-w-2xl"
-      >
-        <AddExpenseForm {...props} variant="panel" titleId={titleId} onClose={() => router.back()} />
-      </div>
-    </div>
+    <SidePanel titleId={titleId} onClose={close}>
+      <AddExpenseForm {...props} variant="panel" titleId={titleId} onClose={close} />
+    </SidePanel>
   );
 }
 
 /** Opened directly (link from the Dashboard, refresh, shared URL): a normal page. */
-export function AddExpensePage(props: Props) {
+export function AddExpensePage({ closeHref = "/expenses", ...props }: Props) {
   const router = useRouter();
   const titleId = useId();
 
@@ -59,7 +42,7 @@ export function AddExpensePage(props: Props) {
           {...props}
           variant="page"
           titleId={titleId}
-          onClose={() => router.push("/expenses")}
+          onClose={() => router.push(closeHref)}
         />
       </div>
     </section>

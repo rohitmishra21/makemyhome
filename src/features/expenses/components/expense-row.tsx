@@ -1,40 +1,12 @@
 import Link from "next/link";
-import {
-  BrickWall,
-  CircleUserRound,
-  MapPin,
-  Package,
-  PaintRoller,
-  Paperclip,
-  Receipt,
-  Sofa,
-  Stamp,
-  Wrench,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { CircleUserRound, Paperclip } from "lucide-react";
 import { PAYMENT_METHOD_LABELS } from "@/lib/constants";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { ExpenseListItem } from "@/features/expenses/types";
-
-const CATEGORY_ICON: Record<string, { icon: LucideIcon; tone: string }> = {
-  "Land / Plot": { icon: MapPin, tone: "bg-tertiary-fixed text-on-tertiary-fixed" },
-  Registry: { icon: Stamp, tone: "bg-tertiary-fixed text-on-tertiary-fixed" },
-  Construction: { icon: BrickWall, tone: "bg-primary-fixed text-on-primary-fixed" },
-  Electrical: { icon: Zap, tone: "bg-primary-fixed text-on-primary-fixed" },
-  Plumbing: { icon: Wrench, tone: "bg-primary-fixed text-on-primary-fixed" },
-  Interior: { icon: Sofa, tone: "bg-secondary-fixed text-on-secondary-fixed" },
-  Finishing: { icon: PaintRoller, tone: "bg-secondary-fixed text-on-secondary-fixed" },
-};
-const DEFAULT_ICON = { icon: Receipt, tone: "bg-surface-container-high text-on-surface" };
-const MATERIAL_ICON = { icon: Package, tone: "bg-secondary-fixed text-on-secondary-fixed" };
+import { expenseIcon, formatQuantity } from "@/features/expenses/lib/expense-icon";
 
 const chip = "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase";
-
-function formatQuantity(quantity: number): string {
-  return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(quantity);
-}
 
 /** One expense or material purchase in the list; opens Expense Details. */
 export function ExpenseRow({
@@ -45,9 +17,7 @@ export function ExpenseRow({
   relationOf: (memberId: string) => string | undefined;
 }) {
   const isMaterial = expense.type === "material" && expense.material;
-  const { icon: Icon, tone } = isMaterial
-    ? MATERIAL_ICON
-    : (CATEGORY_ICON[expense.category] ?? DEFAULT_ICON);
+  const { icon: Icon, tone } = expenseIcon(expense);
   const relation = relationOf(expense.paidBy.id);
   const firstName = expense.paidBy.name.split(" ")[0];
   const title = isMaterial

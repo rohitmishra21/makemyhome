@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { PAYMENT_METHODS, TEXT_LIMITS, type PaymentMethod } from "@/lib/constants";
 import { isValidBusinessDate } from "@/lib/dates";
-import { rupeesToPaise } from "@/lib/money";
+import { paiseToRupees, rupeesToPaise } from "@/lib/money";
+import type { ExpenseDetails } from "@/features/expenses/types";
 
 const AMOUNT_REGEX = /^\d+(\.\d{1,2})?$/;
 
@@ -66,5 +67,25 @@ export function toCreateExpensePayload(values: QuickExpenseFormValues, fileIds: 
     paidByMemberId: values.paidByMemberId,
     requestedByMemberId: values.requestedByMemberId || null,
     fileIds,
+  };
+}
+
+/**
+ * Form values from a saved quick expense. "edit" keeps every field; "repeat" copies it
+ * for a new entry, leaving the date to default to today (User Guide: Repeat previous entry).
+ */
+export function toQuickExpenseFormValues(
+  expense: ExpenseDetails,
+  purpose: "edit" | "repeat",
+): Partial<QuickExpenseFormValues> {
+  return {
+    title: expense.title,
+    description: expense.description ?? "",
+    category: expense.category,
+    amount: String(paiseToRupees(expense.amountPaise)),
+    paymentMethod: expense.paymentMethod,
+    paidByMemberId: expense.paidBy.id,
+    requestedByMemberId: expense.requestedBy?.id ?? "",
+    ...(purpose === "edit" ? { date: expense.date } : {}),
   };
 }

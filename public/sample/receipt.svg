@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#f3efe8"/>
+  <rect x="90" y="70" width="420" height="660" rx="16" fill="#ffffff" stroke="#d9d3c7"/>
+  <text x="300" y="140" font-family="Georgia, serif" font-size="30" text-anchor="middle" fill="#1f2b3a">Sample receipt</text>
+  <text x="300" y="175" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="#6b6b6b">Placeholder until files are uploaded</text>
+  <g fill="#e6e1d8">
+    <rect x="130" y="230" width="340" height="14" rx="7"/>
+    <rect x="130" y="270" width="260" height="14" rx="7"/>
+    <rect x="130" y="310" width="300" height="14" rx="7"/>
+    <rect x="130" y="350" width="220" height="14" rx="7"/>
+    <rect x="130" y="390" width="320" height="14" rx="7"/>
+  </g>
+  <line x1="130" y1="460" x2="470" y2="460" stroke="#d9d3c7" stroke-dasharray="8 6"/>
+  <text x="130" y="510" font-family="Arial, sans-serif" font-size="20" fill="#1f2b3a">Total</text>
+  <rect x="330" y="494" width="140" height="20" rx="10" fill="#1f2b3a"/>
+</svg>

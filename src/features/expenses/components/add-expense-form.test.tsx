@@ -5,10 +5,12 @@ import {
   EMPTY_QUICK_EXPENSE,
   parseRupees,
   toCreateExpensePayload,
+  toQuickExpenseFormValues,
 } from "@/features/expenses/schemas/quick-expense.schema";
 import { checkUploadFile } from "@/lib/file-rules";
 import { EXPENSE_CATEGORIES } from "@/lib/constants";
 import { sampleProject } from "@/features/project/data/sample-project";
+import { getSampleExpenseDetails } from "@/features/expenses/data/sample-expense-details";
 
 const STORAGE_KEY = "makemyhome:last-used:expense";
 
@@ -171,5 +173,61 @@ describe("amounts and payload", () => {
   it("checks upload types", () => {
     expect(checkUploadFile({ type: "application/zip", size: 10, name: "a.zip" })).toMatch(/photo/);
     expect(checkUploadFile({ type: "", size: 10, name: "IMG_1.HEIC" })).toBeNull();
+  });
+});
+
+describe("AddExpenseForm — edit and repeat", () => {
+  const expense = getSampleExpenseDetails("e15")!;
+
+  function renderWith(mode: "add" | "edit", purpose: "edit" | "repeat") {
+    const onClose = jest.fn();
+    render(
+      <AddExpenseForm
+        categories={[...EXPENSE_CATEGORIES]}
+        familyMembers={sampleProject.familyMembers}
+        onClose={onClose}
+        variant="page"
+        titleId="expense-form-title"
+        mode={mode}
+        prefill={toQuickExpenseFormValues(expense, purpose)}
+      />,
+    );
+    return onClose;
+  }
+
+  it("edit: starts with every saved value and saves without changing remembered choices", async () => {
+    const onClose = renderWith("edit", "edit");
+
+    expect(screen.getByRole("heading", { name: "Edit Expense" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/expense title/i)).toHaveValue("Gate installation");
+    expect(screen.getByLabelText(/amount/i)).toHaveValue("25000");
+    expect(screen.getByLabelText(/^date/i)).toHaveValue("2026-11-18");
+    expect(screen.getByRole("radio", { name: "UPI" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Ramesh/ })).toBeChecked();
+
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("repeat: copies the expense but not its date", () => {
+    renderWith("add", "repeat");
+
+    expect(screen.getByRole("heading", { name: "Add Expense" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/expense title/i)).toHaveValue("Gate installation");
+    expect(screen.getByLabelText(/^date/i)).not.toHaveValue("2026-11-18");
+  });
+
+  it("maps a saved expense to form values", () => {
+    expect(toQuickExpenseFormValues(expense, "repeat")).toEqual({
+      title: "Gate installation",
+      description: "Main gate fitting with welding",
+      category: "Construction",
+      amount: "25000",
+      paymentMethod: "upi",
+      paidByMemberId: "fm-1",
+      requestedByMemberId: "fm-2",
+    });
+    expect(toQuickExpenseFormValues(expense, "edit").date).toBe("2026-11-18");
   });
 });
