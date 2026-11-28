@@ -37,7 +37,7 @@ Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed i
 | 9 | Expense Details (+ Edit `/expenses/[id]/edit`, Repeat `/expenses/new?repeat=<id>`) | `/expenses/[id]` (panel over list / full page) | ✅ |
 | 10 | Materials overview | `/materials` | ✅ |
 | 11 | Material Purchase History | `/materials/history?name=<material>` | ✅ |
-| 12 | Add Material Purchase | `/materials/new` (placeholder) | ✏️ |
+| 12 | Add / Edit / Repeat Material Purchase | `/materials/new` (`?repeat=<id>`), `/expenses/[id]/edit` for material purchases (panel / full page) | ✅ |
 | 13 | Construction Progress (+ Add stage, Rooms dialogs) | `/progress` | ✅ |
 | 14 | Stage Details (rooms & tasks, task panel, Add task) | `/progress/[stageId]` | ✅ |
 | 15 | Daily Updates list | `/daily-updates` | ✅ |
@@ -53,22 +53,25 @@ Placeholder pages exist for every module route not yet built.
 
 ## 3. Uncommitted work (as of 28 Nov 2026)
 
-**Add / Edit Daily Update** is built and checked (typecheck, lint, 162 tests, production build,
-responsive sweep of 23 routes × 5 sizes clean, real-click test of Add Update panel, workers
-stepper, Cancel and Edit), committed and pushed on 28 Nov 2026. Files:
+**Add Material Purchase** is built and checked (typecheck, lint, 172 tests, production build,
+responsive sweep of 23 routes × 5 sizes clean, real-click test of Repeat from history and Edit from
+Expense Details), committed and pushed on 28 Nov 2026. Files:
 
-- routes: `daily-updates/layout.tsx`, `@modal/` (`default`, `[...catchAll]`, `(.)new`,
-  `(.)[id]/edit`), `new/page.tsx` and `[id]/edit/page.tsx` (replaced placeholders)
-- `src/features/daily-updates/`: `schemas/daily-update.schema.ts`, `data/daily-update-options.ts`,
-  `components/daily-update-form.tsx` (+ `.test.tsx`), `daily-update-screens.tsx`
-- moved `features/expenses/components/side-panel.tsx` → `src/components/shared/side-panel.tsx`
-  (shared by Expenses and Daily Updates)
-- changed: Dashboard "+ Daily Update" now opens `/daily-updates/new`; this file
+- routes: `materials/layout.tsx`, `materials/@modal/` (`default`, `[...catchAll]`, `(.)new`),
+  `materials/new/page.tsx` (replaced placeholder); `expenses/[id]/edit/page.tsx` and
+  `expenses/@modal/(.)[id]/edit/page.tsx` now open the material form for material purchases
+- `src/features/materials/`: `schemas/material-purchase.schema.ts`,
+  `data/material-purchase-options.ts`, `components/material-purchase-form.tsx` (+ `.test.tsx`),
+  `material-purchase-screens.tsx`
+- changed: `expense-details.tsx` (+ test) — Edit / Repeat for material purchases;
+  `sample-project.ts` (`customMaterials`, from API Design §4); Dashboard "+ Material" opens
+  `/materials/new`; comments in `purchase-list.tsx`, `expense-form-data.ts`; this file
 
-**Next:** ask the user
-which screen to design in Stitch next (Add Material Purchase, Timeline, People & Professionals, …
-— prompts in `docs/stitch-prompts.md`). Designs can be generated with Stitch's
-`generate_screen_from_text` (design system `assets/1897ffb43ef946f6b0deab674bf082a4`).
+**Next:** ask the
+user which screen to design in Stitch next (Timeline, People & Professionals, Design Gallery,
+Photos & Documents, Project Settings, Recently Deleted, Reset Password — prompts in
+`docs/stitch-prompts.md`). Generate with Stitch's `generate_screen_from_text` (design system
+`assets/1897ffb43ef946f6b0deab674bf082a4`), show the user, then build.
 
 **API gaps to resolve in the backend phase (discuss before changing the docs):**
 1. The task panel shows and edits a task's `remarks`, but `GET /api/progress` (API Design §9)
@@ -133,6 +136,7 @@ Rules from the user:
 | Plastering & Flooring — Stage Details | `6502fe9d85f943c79929a960bca88f58` |
 | Daily Updates | `38e280eaf27e4196b448f83198a9a775` |
 | Add Daily Update (generated in Stitch 28 Nov via `generate_screen_from_text`) | `9e27515ab80c41469aa707fe68887080` |
+| Add Material Purchase (generated in Stitch 28 Nov) | `f33741d2bc8c4b2c97a25cfb79683107` |
 
 Stitch photos often contain baked-in fake UI/text (crop them) and some URLs return 403 (reuse
 existing assets).
@@ -166,6 +170,17 @@ existing assets).
 ## 7. Change log
 
 ### 2026-11-28
+- **Add Material Purchase** (committed + pushed): designed in Stitch from the screen-12 prompt, then
+  built. Panel over Materials or a material's history (full page when opened directly). Material
+  chips (predefined + custom; "+ Add material" asks for its usual unit once), date (never in the
+  future), quantity (> 0, up to 2 decimals) and unit (usual unit filled in on choosing a
+  material), brand, material amount, transport option cards (Included / Charged separately / No
+  charge) with transport amount only when separate, live Total, category (default Construction),
+  payment method and payer (remembered on this phone), requested by, description, bill photo or
+  PDF. Repeat from a material expense copies everything but the date; from a history row it copies
+  material, brand, quantity, unit and amount. Expense Details now has Edit and Repeat for material
+  purchases; editing a material expense opens this form. `toMaterialPurchasePayload` matches
+  POST /api/expenses (type material).
 - **Add / Edit Daily Update** (committed + pushed): designed in Stitch from the screen-16 prompt
   (`generate_screen_from_text`, project design system), then built. Panel over the Daily Updates
   list (full page when opened directly, e.g. from the Dashboard). Update date (today; one per date —

@@ -15,4 +15,5 @@ export const sampleProject = {
     { id: "fm-3", name: "Priya Sharma", relation: "Spouse" },
   ] satisfies FamilyMember[],
   customExpenseCategories: ["Borewell"],
+  customMaterials: [{ name: "White Cement", defaultUnit: "Bags" }],
 };

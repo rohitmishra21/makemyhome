@@ -3,7 +3,7 @@ import { toQuickExpenseFormValues } from "@/features/expenses/schemas/quick-expe
 
 /**
  * Starting values for the expense form when repeating or editing a quick expense.
- * Material purchases use the material purchase form (not built yet), so they return null.
+ * Material purchases use the material purchase form instead, so they return null here.
  * Sample data until GET /api/expenses/:id.
  */
 export function getRepeatPrefill(repeat: string | string[] | undefined) {

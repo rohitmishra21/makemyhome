@@ -1,16 +1,34 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
+import { MaterialPurchasePage } from "@/features/materials/components/material-purchase-screens";
+import { getMaterialPrefill, getMaterialPurchaseOptions } from "@/features/materials/data/material-purchase-options";
 
 export const metadata: Metadata = {
   title: "Add material purchase",
 };
 
-/** Screen 12 (Add Material Purchase) — not designed yet. */
-export default function Page() {
+type SearchParams = Promise<{ repeat?: string | string[] }>;
+
+/**
+ * /materials/new opened directly (Dashboard "+ Material", Expense Details "Repeat").
+ * `?repeat=<id>` starts from a copy of that purchase (User Guide: Repeat previous entry).
+ */
+export default function NewMaterialPurchasePage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PagePlaceholder
-      title="Add Material Purchase"
-      description="Material, date, quantity and unit, brand, material amount, transport option, payment method and who paid, with an optional note and bill photo."
+    <Suspense fallback={null}>
+      <Form searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Form({ searchParams }: { searchParams: SearchParams }) {
+  const { repeat } = await searchParams;
+  const id = typeof repeat === "string" ? repeat : undefined;
+  return (
+    <MaterialPurchasePage
+      key={id ?? "new"}
+      options={getMaterialPurchaseOptions()}
+      prefill={getMaterialPrefill(id, "repeat") ?? undefined}
     />
   );
 }

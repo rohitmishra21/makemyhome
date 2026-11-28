@@ -31,7 +31,6 @@ export function DashboardHeader({ projectName, address, currentStage, totalStage
         {address && <p className="text-body-md text-on-surface-variant">{address}</p>}
       </div>
 
-      {/* Material opens its add form once that screen is built. */}
       <div className="flex flex-wrap items-center gap-2.5">
         <Link
           href="/expenses/new"
@@ -41,7 +40,7 @@ export function DashboardHeader({ projectName, address, currentStage, totalStage
           Expense
         </Link>
         <Link
-          href="/materials"
+          href="/materials/new"
           className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-4 py-2.5 text-body-sm font-medium text-on-surface transition-all duration-200 hover:bg-surface-container hover:text-primary"
         >
           <Package className="size-[18px]" aria-hidden="true" />

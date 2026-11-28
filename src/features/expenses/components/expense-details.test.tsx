@@ -56,8 +56,9 @@ describe("ExpenseDetails", () => {
     expect(within(section).getByText("Charged separately")).toBeInTheDocument();
     expect(within(section).getByText("₹500")).toBeInTheDocument();
     expect(within(section).getByText("₹4,500")).toBeInTheDocument();
-    // Editing/repeating material purchases belongs to the material purchase form.
-    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+    // Material purchases are edited and repeated in the material purchase form.
+    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/expenses/e14/edit");
+    expect(screen.getByRole("link", { name: "Repeat" })).toHaveAttribute("href", "/materials/new?repeat=e14");
   });
 
   it("says when no one requested it and no bill is attached", () => {

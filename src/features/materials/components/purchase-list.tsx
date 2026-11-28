@@ -95,7 +95,7 @@ export function PurchaseList({ purchases }: { purchases: MaterialPurchase[] }) {
                 {formatINR(p.amountPaise)}
               </span>
               <span className="col-start-2 row-span-2 row-start-2 self-end md:col-start-auto md:row-span-1 md:row-start-auto md:self-auto md:text-right">
-                {/* Backend phase: opens Add Material Purchase pre-filled (screen 12). */}
+                {/* Opens Add Material Purchase pre-filled with this purchase. */}
                 <Link
                   href={`/materials/new?repeat=${p.id}`}
                   aria-label={`Repeat the ${date} purchase`}

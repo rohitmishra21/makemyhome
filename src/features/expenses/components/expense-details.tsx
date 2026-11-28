@@ -334,8 +334,8 @@ export function ExpenseDetails({
         )}
       >
         <div className="flex items-center gap-3">
-          {!material && (
-            <>
+          {/* Material purchases repeat in the material purchase form. */}
+          <>
               <Link
                 href={`/expenses/${expense.id}/edit`}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-body-md font-medium text-on-primary shadow-md transition-colors hover:bg-primary-container"
@@ -344,25 +344,20 @@ export function ExpenseDetails({
                 Edit
               </Link>
               <Link
-                href={`/expenses/new?repeat=${expense.id}`}
+                href={material ? `/materials/new?repeat=${expense.id}` : `/expenses/new?repeat=${expense.id}`}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-surface-container px-5 py-3 text-body-md font-medium text-on-surface transition-colors hover:bg-surface-container-high"
               >
                 <Copy className="size-[18px]" aria-hidden="true" />
                 Repeat
               </Link>
-            </>
-          )}
+          </>
           <button
             type="button"
             onClick={() => setConfirmingDelete(true)}
             aria-label="Delete expense"
-            className={cn(
-              "inline-flex items-center justify-center gap-2 rounded-full bg-error-container text-on-error-container transition-colors hover:opacity-90",
-              material ? "flex-1 px-5 py-3 text-body-md font-medium" : "size-12 shrink-0",
-            )}
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-error-container text-on-error-container transition-colors hover:opacity-90"
           >
             <Trash2 className="size-5" aria-hidden="true" />
-            {material && "Delete"}
           </button>
         </div>
         <p className="mt-2 text-center text-xs text-on-surface-variant">

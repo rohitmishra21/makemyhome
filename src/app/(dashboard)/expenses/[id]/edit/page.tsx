@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { AddExpensePage } from "@/features/expenses/components/add-expense-screens";
 import { getExpenseOptions } from "@/features/expenses/data/expense-options";
 import { getEditPrefill } from "@/features/expenses/data/expense-form-data";
+import { MaterialPurchasePage } from "@/features/materials/components/material-purchase-screens";
+import { getMaterialPrefill, getMaterialPurchaseOptions } from "@/features/materials/data/material-purchase-options";
 
 export const metadata: Metadata = {
   title: "Edit expense",
@@ -22,6 +24,19 @@ export default function EditExpensePage({ params }: { params: Params }) {
 
 async function Form({ params }: { params: Params }) {
   const { id } = await params;
+  // A material purchase is edited in the material purchase form.
+  const material = getMaterialPrefill(id, "edit");
+  if (material) {
+    return (
+      <MaterialPurchasePage
+        key={id}
+        options={getMaterialPurchaseOptions()}
+        mode="edit"
+        prefill={material}
+        closeHref={`/expenses/${id}`}
+      />
+    );
+  }
   const prefill = getEditPrefill(id);
   if (!prefill) notFound();
   return (
