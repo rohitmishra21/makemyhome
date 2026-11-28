@@ -7,14 +7,9 @@ import {
   averageRatePaise,
   materialHistoryHref,
   materialIcon,
+  perUnitLabel,
 } from "@/features/materials/lib/materials";
 import type { MaterialOverviewItem } from "@/features/materials/types";
-
-/** Singular unit for "per Bag" ("Bags" → "Bag", "Pieces" → "Piece"); KG, Sq Ft stay as they are. */
-export function perUnitLabel(unit: string): string {
-  if (/[^s]s$/i.test(unit)) return unit.slice(0, -1);
-  return unit;
-}
 
 /** One material: total quantity, total spent and purchases. Opens its purchase history. */
 export function MaterialCard({ material }: { material: MaterialOverviewItem }) {

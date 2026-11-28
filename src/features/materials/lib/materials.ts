@@ -32,18 +32,13 @@ export function totalSpentPaise(items: MaterialOverviewItem[]): number {
 export type SpendShare = { label: string; percent: number };
 
 /**
- * Each material's share of the total, as whole percents that add up to exactly 100
- * (largest remainder). The biggest `top` materials are named; the rest become "Others".
+ * Whole percents of the total that add up to exactly 100 (largest remainder), so a share
+ * bar never shows 99% or 101%. Empty when the total is 0.
  */
-export function spendShares(items: MaterialOverviewItem[], top = 4): SpendShare[] {
-  const total = totalSpentPaise(items);
-  if (total === 0) return [];
-  const sorted = sortBySpend(items);
-  const groups = sorted.slice(0, top).map((m) => ({ label: m.name, paise: m.totalAmountPaise }));
-  const rest = totalSpentPaise(sorted.slice(top));
-  if (rest > 0) groups.push({ label: "Others", paise: rest });
-
-  const exact = groups.map((g) => (g.paise / total) * 100);
+export function wholePercents(values: number[]): number[] {
+  const total = values.reduce((a, b) => a + b, 0);
+  if (total <= 0) return values.map(() => 0);
+  const exact = values.map((v) => (v / total) * 100);
   const shares = exact.map(Math.floor);
   let missing = 100 - shares.reduce((a, b) => a + b, 0);
   const byRemainder = exact
@@ -53,12 +48,42 @@ export function spendShares(items: MaterialOverviewItem[], top = 4): SpendShare[
     if (missing-- <= 0) break;
     shares[i] += 1;
   }
-  return groups.map((g, i) => ({ label: g.label, percent: shares[i] }));
+  return shares;
 }
+
+/**
+ * Each material's share of the total spend. The biggest `top` materials are named; the
+ * rest become "Others".
+ */
+export function spendShares(items: MaterialOverviewItem[], top = 4): SpendShare[] {
+  if (totalSpentPaise(items) === 0) return [];
+  const sorted = sortBySpend(items);
+  const groups = sorted.slice(0, top).map((m) => ({ label: m.name, paise: m.totalAmountPaise }));
+  const rest = totalSpentPaise(sorted.slice(top));
+  if (rest > 0) groups.push({ label: "Others", paise: rest });
+
+  const percents = wholePercents(groups.map((g) => g.paise));
+  return groups.map((g, i) => ({ label: g.label, percent: percents[i] }));
+}
+
+/** Colours for share bars and their legends, in order. */
+export const SHARE_COLORS = [
+  "bg-primary",
+  "bg-primary-container",
+  "bg-secondary",
+  "bg-tertiary",
+  "bg-outline-variant",
+];
 
 /** Average price per unit in paise (rounded), e.g. Cement ₹1,00,000 / 250 Bags → ₹400. */
 export function averageRatePaise(item: MaterialOverviewItem): number {
   return item.totalQuantity > 0 ? Math.round(item.totalAmountPaise / item.totalQuantity) : 0;
+}
+
+/** Singular unit for "per Bag" ("Bags" → "Bag", "Pieces" → "Piece"); KG, Sq Ft stay as they are. */
+export function perUnitLabel(unit: string): string {
+  if (/[^s]s$/i.test(unit)) return unit.slice(0, -1);
+  return unit;
 }
 
 /** Purchase history page for one material (mirrors GET /api/materials/history?name=). */

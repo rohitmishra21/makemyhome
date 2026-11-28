@@ -1,10 +1,8 @@
 import { Layers, ReceiptText } from "lucide-react";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { spendShares, totalSpentPaise } from "@/features/materials/lib/materials";
+import { SHARE_COLORS, spendShares, totalSpentPaise } from "@/features/materials/lib/materials";
 import type { MaterialOverviewItem } from "@/features/materials/types";
-
-const SHARE_COLORS = ["bg-primary", "bg-primary-container", "bg-secondary", "bg-tertiary", "bg-outline-variant"];
 
 /** Total spent on materials, how it splits between materials, and the counts. */
 export function MaterialsSummary({ materials }: { materials: MaterialOverviewItem[] }) {

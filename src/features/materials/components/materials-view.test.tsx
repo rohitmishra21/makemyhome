@@ -2,11 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MaterialsView } from "@/features/materials/components/materials-view";
 import { MaterialsSummary } from "@/features/materials/components/materials-summary";
-import { perUnitLabel } from "@/features/materials/components/material-card";
 import {
   averageRatePaise,
   filterMaterials,
   materialHistoryHref,
+  perUnitLabel,
   sortBySpend,
   spendShares,
   totalSpentPaise,

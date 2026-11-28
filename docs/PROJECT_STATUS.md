@@ -35,10 +35,10 @@ Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed i
 | 7 | Expenses list | `/expenses` | ✅ |
 | 8 | Add Expense | `/expenses/new` (panel over list / full page) | ✅ |
 | 9 | Expense Details (+ Edit `/expenses/[id]/edit`, Repeat `/expenses/new?repeat=<id>`) | `/expenses/[id]` (panel over list / full page) | ✅ |
-| 10 | Materials overview | `/materials` | ✅ (committed, not yet pushed) |
-| 11 | Material Purchase History | `/materials/history?name=<material>` (placeholder) | ⬜ **next** |
+| 10 | Materials overview | `/materials` | ✅ |
+| 11 | Material Purchase History | `/materials/history?name=<material>` | ✅ |
 | 12 | Add Material Purchase | `/materials/new` (placeholder) | ✏️ |
-| 13 | Construction Progress | `/progress` | ⬜ |
+| 13 | Construction Progress | `/progress` | ⬜ **next** |
 | 14 | Stage Details (rooms & tasks) | `/progress/[stageId]` (tbd) | ⬜ |
 | 15 | Daily Updates list | `/daily-updates` | ⬜ |
 | 16 | Add Daily Update | — | ✏️ |
@@ -53,18 +53,20 @@ Placeholder pages exist for every module route not yet built.
 
 ## 3. Uncommitted work (as of 28 Nov 2026)
 
-**Materials overview** is built and checked (typecheck, lint, 112 tests, production build, responsive
-sweep of all 17 routes × 5 sizes clean, phone + desktop look) and **committed locally — not
-pushed yet**. Files:
+**Material Purchase History** is built and checked (typecheck, lint, 121 tests, production build,
+responsive sweep of 18 routes × 5 sizes clean, purchase table measured at 360–1920 px), committed
+and pushed on 28 Nov 2026. Files:
 
-- `src/app/(dashboard)/materials/page.tsx` (replaced placeholder); new placeholders
-  `materials/history/page.tsx` (screen 11) and `materials/new/page.tsx` (screen 12)
-- `src/features/materials/`: `types.ts`, `data/sample-materials.ts`, `lib/materials.ts`,
-  `components/material-card.tsx`, `materials-view.tsx` (+ `.test.tsx`), `materials-summary.tsx`,
-  `recent-purchases.tsx`
+- `src/app/(dashboard)/materials/history/page.tsx` (replaced placeholder)
+- `src/features/materials/`: `lib/material-history.ts`, `data/sample-material-history.ts`,
+  `components/history-summary.tsx`, `purchase-list.tsx`, `material-history.test.tsx`
+- changed: `types.ts` (`MaterialPurchase`, `MaterialHistory`), `lib/materials.ts`
+  (`wholePercents`, `SHARE_COLORS`, `perUnitLabel` moved here), `material-card.tsx`,
+  `materials-summary.tsx`, `materials-view.test.tsx`; this file
 
-Commit: "Build Materials overview screen from Stitch design". **Next:** push, then Material Purchase
-History (Stitch id `34083d96ba6d4e459e88605f1015c09b`).
+**Next:**
+Construction Progress (Stitch id `3c8c1b13973a47cb94bb0adb3e2d8d51`). Add Material Purchase
+(screen 12) still needs a Stitch design — prompt in `docs/stitch-prompts.md`.
 
 **Responsive check (run before each commit):** load every built route in iframes at 360×640,
 390×844, 768×1024, 1280×800 and 1920×1050 and check: no sideways scroll; auth/onboarding screens
@@ -115,8 +117,8 @@ Rules from the user:
 | Add Expense | `ab76239878504dde94f87ecd166c7f86` |
 | Expense Details | `cf33ff76b662451186d07b14166f3903` |
 | Materials | `bae23a6d02474b54a8ab8e2df325b293` |
-| **Cement Purchase History (next)** | `34083d96ba6d4e459e88605f1015c09b` |
-| Construction Progress | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
+| Cement Purchase History | `34083d96ba6d4e459e88605f1015c09b` |
+| **Construction Progress (next)** | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
 | Plastering & Flooring — Stage Details | `6502fe9d85f943c79929a960bca88f58` |
 | Daily Updates | `38e280eaf27e4196b448f83198a9a775` |
 
@@ -152,7 +154,16 @@ existing assets).
 ## 7. Change log
 
 ### 2026-11-28
-- **Materials overview** (committed, not pushed): total spent on materials with a share bar (top 4 +
+- **Material Purchase History** (committed + pushed): `/materials/history?name=` with Back to
+  Materials; total quantity (each unit separately), total spent + average rate (one unit only),
+  purchases; brand-wise summary with share bar ("Not specified" for no brand); purchases newest
+  first — stacked rows on phones, a table on tablets (rate under quantity, icon-only Repeat) and
+  a Rate column from 1280 px; Load more after 20 (API page size). Repeat links to
+  `/materials/new?repeat=<id>` (placeholder until screen 12). Unknown material → not found.
+  Removed from the Stitch design (not in V1 docs): stage chip, Export Ledger, deliveries/challans,
+  invoice/budget badges, paid-by/receipt columns (not in the history API), search/brand
+  filter/sort, "Procurement Efficiency Note" and supplier analytics.
+- `b028e01` **Materials overview**: total spent on materials with a share bar (top 4 +
   Others, whole percents adding to 100), materials/purchases counts, search, one card per
   material + unit (total quantity, total spent, purchases, average rate), highest spend first;
   "Recent purchases" (latest 5 material expenses → Expense Details); "+ Add Purchase" (phone FAB).
