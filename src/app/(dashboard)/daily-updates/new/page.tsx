@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
+import { DailyUpdatePage } from "@/features/daily-updates/components/daily-update-screens";
+import { getDailyUpdateOptions } from "@/features/daily-updates/data/daily-update-options";
 
 export const metadata: Metadata = {
   title: "Add daily update",
 };
 
-/** Screen 16 (Add Daily Update) — not designed yet. */
-export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Add Daily Update"
-      description="Date, workers present, work entries for each room (optionally updating a task), photos, tomorrow's plan and problems or remarks."
-    />
-  );
+/** /daily-updates/new opened directly (Dashboard "+ Update", refresh): a normal page. */
+export default function NewDailyUpdatePage() {
+  return <DailyUpdatePage key="new" options={getDailyUpdateOptions()} />;
 }

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * A panel that slides over the Expenses list on tablets and laptops, and fills the
+ * A panel that slides over a list (Expenses, Daily Updates) on tablets and laptops, and fills the
  * screen on phones. Escape and the dimmed backdrop call `onClose`; the page behind
  * does not scroll while it is open.
  */

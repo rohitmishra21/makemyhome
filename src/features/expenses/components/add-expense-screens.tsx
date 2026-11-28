@@ -2,7 +2,7 @@
 
 import { useCallback, useId } from "react";
 import { useRouter } from "next/navigation";
-import { SidePanel } from "@/features/expenses/components/side-panel";
+import { SidePanel } from "@/components/shared/side-panel";
 import {
   AddExpenseForm,
   type AddExpenseFormProps,

@@ -41,7 +41,7 @@ Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed i
 | 13 | Construction Progress (+ Add stage, Rooms dialogs) | `/progress` | ✅ |
 | 14 | Stage Details (rooms & tasks, task panel, Add task) | `/progress/[stageId]` | ✅ |
 | 15 | Daily Updates list | `/daily-updates` | ✅ |
-| 16 | Add Daily Update | `/daily-updates/new`, `/daily-updates/[id]/edit` (placeholders) | ✏️ |
+| 16 | Add / Edit Daily Update | `/daily-updates/new`, `/daily-updates/[id]/edit` (panel over list / full page) | ✅ |
 | 17 | Timeline | `/timeline` | ✏️ |
 | 18–19 | People & Professionals, Add/View Professional | `/professionals` | ✏️ |
 | 20–21 | Design Gallery, Design Details | `/designs` | ✏️ |
@@ -53,19 +53,22 @@ Placeholder pages exist for every module route not yet built.
 
 ## 3. Uncommitted work (as of 28 Nov 2026)
 
-**Daily Updates list** is built and checked (typecheck, lint, 151 tests, production build,
-responsive sweep of 23 routes × 5 sizes clean, cards measured 360–1280 px), committed and pushed
-on 28 Nov 2026. Files:
+**Add / Edit Daily Update** is built and checked (typecheck, lint, 162 tests, production build,
+responsive sweep of 23 routes × 5 sizes clean, real-click test of Add Update panel, workers
+stepper, Cancel and Edit), committed and pushed on 28 Nov 2026. Files:
 
-- `src/app/(dashboard)/daily-updates/page.tsx` (replaced placeholder); new placeholders
-  `daily-updates/new/page.tsx` and `daily-updates/[id]/edit/page.tsx` (screen 16)
-- `src/features/daily-updates/`: `types.ts`, `data/sample-daily-updates.ts`,
-  `lib/daily-updates.ts`, `components/daily-updates-view.tsx` (+ `.test.tsx`), `update-card.tsx`
+- routes: `daily-updates/layout.tsx`, `@modal/` (`default`, `[...catchAll]`, `(.)new`,
+  `(.)[id]/edit`), `new/page.tsx` and `[id]/edit/page.tsx` (replaced placeholders)
+- `src/features/daily-updates/`: `schemas/daily-update.schema.ts`, `data/daily-update-options.ts`,
+  `components/daily-update-form.tsx` (+ `.test.tsx`), `daily-update-screens.tsx`
+- moved `features/expenses/components/side-panel.tsx` → `src/components/shared/side-panel.tsx`
+  (shared by Expenses and Daily Updates)
+- changed: Dashboard "+ Daily Update" now opens `/daily-updates/new`; this file
 
-**Next:** the Stitch designs
-built so far are done. Screens 12 (Add Material Purchase), 16 (Add Daily Update), 17 (Timeline) and
-the rest still need Stitch designs — prompts in `docs/stitch-prompts.md`. Ask the user which to
-design next.
+**Next:** ask the user
+which screen to design in Stitch next (Add Material Purchase, Timeline, People & Professionals, …
+— prompts in `docs/stitch-prompts.md`). Designs can be generated with Stitch's
+`generate_screen_from_text` (design system `assets/1897ffb43ef946f6b0deab674bf082a4`).
 
 **API gaps to resolve in the backend phase (discuss before changing the docs):**
 1. The task panel shows and edits a task's `remarks`, but `GET /api/progress` (API Design §9)
@@ -129,6 +132,7 @@ Rules from the user:
 | Construction Progress | `3c8c1b13973a47cb94bb0adb3e2d8d51` |
 | Plastering & Flooring — Stage Details | `6502fe9d85f943c79929a960bca88f58` |
 | Daily Updates | `38e280eaf27e4196b448f83198a9a775` |
+| Add Daily Update (generated in Stitch 28 Nov via `generate_screen_from_text`) | `9e27515ab80c41469aa707fe68887080` |
 
 Stitch photos often contain baked-in fake UI/text (crop them) and some URLs return 403 (reuse
 existing assets).
@@ -162,6 +166,16 @@ existing assets).
 ## 7. Change log
 
 ### 2026-11-28
+- **Add / Edit Daily Update** (committed + pushed): designed in Stitch from the screen-16 prompt
+  (`generate_screen_from_text`, project design system), then built. Panel over the Daily Updates
+  list (full page when opened directly, e.g. from the Dashboard). Update date (today; one per date —
+  a taken date is refused with "open it and add to it"; never in the future), workers present
+  (− / + stepper, 0–999), work entries (room, description, optional link to an open task in that
+  room with In Progress / Completed — required once a task is linked; changing the room clears the
+  link; remove; "+ Add another area"), photos (photos only, preview + remove), tomorrow's planned
+  work, problems or remarks. Edit keeps the update's own date and shows tasks an entry already
+  moved as a read-only note (editing never undoes a task status). `toDailyUpdatePayload` matches
+  the API body.
 - **Daily Updates list** (committed + pushed): month selector (previous / next, can't go past this
   month); month summary (updates / days so far, average workers a day, work entries); "one update
   per date" note; one card per date, newest first — date + weekday, Today/Yesterday, workers, entry
