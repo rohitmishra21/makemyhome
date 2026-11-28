@@ -1,6 +1,7 @@
 import { DEFAULT_STAGES, type ProgressStatus } from "@/lib/constants";
 import { overallProgress } from "@/lib/progress";
 import type { DashboardData } from "@/features/dashboard/types";
+import { sampleProject } from "@/features/project/data/sample-project";
 import housePhoto from "@/features/auth/assets/create-project-site.jpg";
 import sitePhoto from "@/features/auth/assets/sign-up-construction.jpg";
 
@@ -77,5 +78,5 @@ export const sampleDashboard: DashboardData = {
 /** Signed-in user and project shown in the app shell (until Auth.js + GET /api/project). */
 export const sampleShell = {
   user: { name: "Rahul Sharma", role: "owner" as const },
-  project: { name: "Our Home", address: "Limbodi, Indore" },
+  project: { name: sampleProject.name, address: sampleProject.address },
 };
