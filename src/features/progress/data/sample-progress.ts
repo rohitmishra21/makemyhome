@@ -43,7 +43,7 @@ const TASKS: Record<number, StageInput["tasks"]> = {
     task(W, "Damp-proof course", "completed", "2026-08-06"),
   ],
   6: ["room-1", "room-2", "room-3", "room-4", "room-5"].map((room, i) =>
-    task(room, "Brickwork", "completed", `2026-10-${String(20 + i * 4).padStart(2, "0")}`),
+    task(room, "Brickwork", "completed", `2026-10-${String(8 + i * 5).padStart(2, "0")}`), // 8, 13, 18, 23, 28 Oct
   ),
   7: [
     task(W, "Shuttering", "completed", "2026-11-08"),

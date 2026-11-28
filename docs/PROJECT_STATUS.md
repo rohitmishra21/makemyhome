@@ -42,7 +42,7 @@ Legend: ✅ built & committed · 🟡 built, **not committed** · ⬜ designed i
 | 14 | Stage Details (rooms & tasks, task panel, Add task) | `/progress/[stageId]` | ✅ |
 | 15 | Daily Updates list | `/daily-updates` | ✅ |
 | 16 | Add / Edit Daily Update | `/daily-updates/new`, `/daily-updates/[id]/edit` (panel over list / full page) | ✅ |
-| 17 | Timeline | `/timeline` | ✏️ |
+| 17 | Timeline | `/timeline` | ✅ |
 | 18–19 | People & Professionals, Add/View Professional | `/professionals` | ✏️ |
 | 20–21 | Design Gallery, Design Details | `/designs` | ✏️ |
 | 22 | Photos & Documents | `/documents` | ✏️ |
@@ -53,25 +53,28 @@ Placeholder pages exist for every module route not yet built.
 
 ## 3. Uncommitted work (as of 28 Nov 2026)
 
-**Add Material Purchase** is built and checked (typecheck, lint, 172 tests, production build,
-responsive sweep of 23 routes × 5 sizes clean, real-click test of Repeat from history and Edit from
-Expense Details), committed and pushed on 28 Nov 2026. Files:
+**Timeline** is built and checked (typecheck, lint, 181 tests, production build, responsive sweep
+of 18 routes × 5 sizes plus all 12 stage pages clean — no crashes, real-click test of a type filter
+and opening an item), committed and pushed on 28 Nov 2026. Files:
 
-- routes: `materials/layout.tsx`, `materials/@modal/` (`default`, `[...catchAll]`, `(.)new`),
-  `materials/new/page.tsx` (replaced placeholder); `expenses/[id]/edit/page.tsx` and
-  `expenses/@modal/(.)[id]/edit/page.tsx` now open the material form for material purchases
-- `src/features/materials/`: `schemas/material-purchase.schema.ts`,
-  `data/material-purchase-options.ts`, `components/material-purchase-form.tsx` (+ `.test.tsx`),
-  `material-purchase-screens.tsx`
-- changed: `expense-details.tsx` (+ test) — Edit / Repeat for material purchases;
-  `sample-project.ts` (`customMaterials`, from API Design §4); Dashboard "+ Material" opens
-  `/materials/new`; comments in `purchase-list.tsx`, `expense-form-data.ts`; this file
+- `src/app/(dashboard)/timeline/page.tsx` (replaced placeholder)
+- `src/features/timeline/`: `types.ts`, `lib/timeline.ts`, `data/sample-timeline.ts`,
+  `components/timeline-view.tsx` (+ `.test.tsx`)
+- new `src/lib/months.ts` (`shiftMonth`, `monthLabel`, `daysInMonth`, `weekdayOf`); the
+  daily-updates lib re-exports them
+- **bug fix** `features/progress/data/sample-progress.ts`: Brickwork completion dates were
+  generated as 20, 24, 28, 32 and 36 Oct — "32 Oct" and "36 Oct" don't exist, so the Walls /
+  Brickwork stage page would crash ("Invalid time value"). Now 8, 13, 18, 23, 28 Oct; a test checks
+  every sample date is a real date.
 
-**Next:** ask the
-user which screen to design in Stitch next (Timeline, People & Professionals, Design Gallery,
-Photos & Documents, Project Settings, Recently Deleted, Reset Password — prompts in
-`docs/stitch-prompts.md`). Generate with Stitch's `generate_screen_from_text` (design system
+**Next:** ask the user which
+screen to design in Stitch next (People & Professionals, Design Gallery, Photos & Documents,
+Project Settings, Recently Deleted, Reset Password — prompts in `docs/stitch-prompts.md`).
+Generate with Stitch's `generate_screen_from_text` (design system
 `assets/1897ffb43ef946f6b0deab674bf082a4`), show the user, then build.
+
+**Testing note:** the responsive sweep must open **every** dynamic page (all stages, not a
+sample of them) — the Brickwork date bug only showed on a stage page the sweep had skipped.
 
 **API gaps to resolve in the backend phase (discuss before changing the docs):**
 1. The task panel shows and edits a task's `remarks`, but `GET /api/progress` (API Design §9)
@@ -137,6 +140,7 @@ Rules from the user:
 | Daily Updates | `38e280eaf27e4196b448f83198a9a775` |
 | Add Daily Update (generated in Stitch 28 Nov via `generate_screen_from_text`) | `9e27515ab80c41469aa707fe68887080` |
 | Add Material Purchase (generated in Stitch 28 Nov) | `f33741d2bc8c4b2c97a25cfb79683107` |
+| Timeline (generated in Stitch 28 Nov) | `e8631d0749484f7d9233406c7cec120a` |
 
 Stitch photos often contain baked-in fake UI/text (crop them) and some URLs return 403 (reuse
 existing assets).
@@ -170,6 +174,15 @@ existing assets).
 ## 7. Change log
 
 ### 2026-11-28
+- **Timeline** (committed + pushed): designed in Stitch from the screen-17 prompt, then built. Month
+  selector (can't go past this month) + "All time", type chips (All, Expenses, Material purchases,
+  Daily updates, Completed tasks & stages, Design decisions, New contacts, Files — the chip row
+  swipes on phones), days newest first with weekday and Today/Yesterday, items with type icon,
+  summary, "by" name and a link to the original record (tasks open their stage), Load more (10 per
+  page with sample data; API default 50), empty state. Sample activities are built from the
+  expense, daily-update and progress samples, so they agree with those screens. Removed from the
+  Stitch design (not in the timeline data): "Live log / Day 114", times of day, extra detail
+  lines, "View bill", "Jump to date", counts on chips.
 - **Add Material Purchase** (committed + pushed): designed in Stitch from the screen-12 prompt, then
   built. Panel over Materials or a material's history (full page when opened directly). Material
   chips (predefined + custom; "+ Add material" asks for its usual unit once), date (never in the

@@ -1,25 +1,7 @@
 import type { DailyUpdateListItem } from "@/features/daily-updates/types";
+import { daysInMonth } from "@/lib/months";
 
-/** "2026-11" ± months → "2026-10". */
-export function shiftMonth(month: string, delta: number): string {
-  const [y, m] = month.split("-").map(Number);
-  const d = new Date(Date.UTC(y!, m! - 1 + delta, 1));
-  return d.toISOString().slice(0, 7);
-}
-
-const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
-
-/** "2026-11" → "November 2026" */
-export function monthLabel(month: string): string {
-  const [y, m] = month.split("-").map(Number);
-  return monthFormat.format(new Date(Date.UTC(y!, m! - 1, 1)));
-}
-
-/** Days in a month ("2026-02" → 28). */
-export function daysInMonth(month: string): number {
-  const [y, m] = month.split("-").map(Number);
-  return new Date(Date.UTC(y!, m!, 0)).getUTCDate();
-}
+export { daysInMonth, monthLabel, shiftMonth } from "@/lib/months";
 
 /**
  * The API's month filter: from = 1st, to = last day (or today in the current month),
